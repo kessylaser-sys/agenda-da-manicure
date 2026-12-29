@@ -1,0 +1,13 @@
+AGENDA DA MANICURE — CHECKLIST DE CONVERSÃO
+
+[ ] Instalar dependências npm
+[ ] Adicionar plataforma Android
+[ ] Gerar ícones Android nos tamanhos exigidos
+[ ] Testar agenda, armazenamento e WhatsApp em Android real
+[ ] Hospedar versão web pública em HTTPS
+[ ] Testar link de agendamento em outro celular
+[ ] Adicionar plataforma iOS em Mac com Xcode
+[ ] Gerar ícones iOS e configurar assinatura
+[ ] Testar em iPhone real
+[ ] Preparar manual e termos de licença individual
+[ ] Gerar APK/AAB assinado e preparar distribuição iOS
