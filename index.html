@@ -1,0 +1,2723 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Agenda da Manicure</title>
+<style>
+  :root{
+    --rose:#a4133c; --rose-deep:#7f0d2e; --rose-2:#c9184a; --pink:#ff5d8f; --pink-soft:#ffe3ec;
+    --hero-sub:#ffd6e0;
+    --blush:#fff5f7; --gold:#b8860b; --gold-soft:#f6e7c1; --ink:#3d1220;
+    --muted:#8a5a6b; --line:#f3cfdb; --card:#ffffff; --green:#128c4b;
+    --green-soft:#e2f5e9; --amber:#9a6200; --amber-soft:#fdf0d3;
+    --red:#b3261e; --red-soft:#fde7e5; --grey-soft:#f3e8ec;
+    --shadow:0 10px 30px rgba(0,0,0,.13);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--blush); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:18px; line-height:1.45;
+    padding-bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif; margin:0; line-height:1.15}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  button,input,select,textarea{min-height:52px}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+
+  /* ---------- topo ---------- */
+  .hero{
+    background:
+      radial-gradient(circle at 88% -10%, rgba(246,231,193,.55), transparent 42%),
+      radial-gradient(circle at -10% 110%, color-mix(in srgb,var(--pink) 55%,transparent), transparent 45%),
+      linear-gradient(135deg,var(--rose-deep),var(--rose) 55%,var(--rose-2));
+    color:#fff; padding:28px 18px 22px; border-bottom:4px solid var(--gold-soft);
+  }
+  .hero-in{max-width:920px;margin:0 auto}
+  .hero .kicker{letter-spacing:.22em;text-transform:uppercase;font-size:13px;font-weight:700;color:var(--gold-soft);margin:0 0 6px}
+  .hero h1{font-size:clamp(34px,8vw,52px);font-weight:700}
+  .hero h1 .gold{color:var(--gold-soft);font-style:italic}
+  .hero .sub{margin:8px 0 0;font-size:18px;color:var(--hero-sub);max-width:34em}
+  .hero .today-line{margin:14px 0 0;font-weight:700;font-size:17px}
+  .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .total{
+    background:rgba(255,255,255,.14);border:1px solid rgba(246,231,193,.55);
+    border-radius:16px;padding:12px 10px;text-align:center;color:#fff;width:100%;
+  }
+  .total small{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-soft)}
+  .total strong{display:block;font-size:clamp(19px,5.4vw,27px);margin-top:2px;white-space:nowrap}
+  .total span{display:block;font-size:13px;color:var(--hero-sub)}
+
+  /* ---------- navegação ---------- */
+  .tabs{
+    position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--blush) 96%,transparent);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+  }
+  .tabs-in{max-width:920px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px}
+  .tab{
+    flex:1 1 21%;border:2px solid var(--line);background:#fff;color:var(--rose);
+    border-radius:999px;padding:10px 8px;font-weight:800;font-size:16px;min-height:50px;
+  }
+  @media(min-width:760px){.tab{flex:1 1 0}}
+  .tab[aria-selected="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+
+  main{max-width:920px;margin:0 auto;padding:20px 16px 8px}
+  .view{display:none}
+  .view.active{display:block}
+  .view h2{font-size:30px;color:var(--rose-deep);margin-bottom:4px}
+  .view .hint{color:var(--muted);margin:0 0 16px}
+
+  /* ---------- cartões e listas ---------- */
+  .day-nav{display:flex;align-items:center;gap:8px;margin:14px 0}
+  .day-nav .day-title{flex:1;text-align:center;font-weight:800;font-size:20px;color:var(--rose-deep)}
+  .day-nav .day-title::first-letter{text-transform:uppercase}
+  .nav-btn{
+    width:52px;height:52px;flex:0 0 auto;border-radius:50%;border:2px solid var(--line);
+    background:#fff;color:var(--rose);font-size:24px;font-weight:800;line-height:1;
+  }
+  .today-btn{border:2px solid var(--gold);background:var(--gold-soft);color:#6d4c00;border-radius:999px;padding:8px 16px;font-weight:800}
+  .day-summary{
+    background:linear-gradient(120deg,var(--pink-soft),#fff);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;font-size:17px;
+  }
+  .day-summary strong{color:var(--rose-deep)}
+  .cards{display:grid;gap:14px}
+  @media(min-width:760px){.cards.two{grid-template-columns:1fr 1fr}}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);
+  }
+  .card.done{border-color:#bfe6cf}
+  .card.missed,.card.cancelled{opacity:.72}
+  .card-top{display:flex;gap:14px;align-items:flex-start}
+  .time-box{
+    flex:0 0 auto;text-align:center;background:var(--pink-soft);border:1px solid var(--line);
+    border-radius:14px;padding:8px 10px;min-width:84px;
+  }
+  .time-box strong{display:block;font-size:24px;color:var(--rose-deep);line-height:1.1}
+  .time-box span{font-size:14px;color:var(--muted);font-weight:700}
+  .card-main{flex:1;min-width:0}
+  .card-main h3{font-size:24px;overflow-wrap:anywhere}
+  .card-main .service{font-weight:700;color:var(--rose);margin:2px 0}
+  .card-main .meta{color:var(--muted);font-size:16px;margin:2px 0;overflow-wrap:anywhere}
+  .price{font-size:22px;font-weight:800;color:var(--rose-deep);white-space:nowrap}
+  .badge{
+    display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:800;
+    vertical-align:middle;margin-left:6px;
+  }
+  .badge.example{background:var(--gold-soft);color:#6d4c00}
+  .badge.feito{background:var(--green-soft);color:var(--green)}
+  .badge.faltou{background:var(--amber-soft);color:var(--amber)}
+  .badge.cancelado{background:var(--red-soft);color:var(--red)}
+  .badge.agendado{background:var(--grey-soft);color:var(--muted)}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{
+    border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--rose-deep);
+    padding:10px 16px;font-weight:800;font-size:16px;min-height:52px;
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;justify-content:center;
+  }
+  .btn.primary{background:var(--rose);border-color:var(--rose);color:#fff}
+  .btn.gold{background:linear-gradient(120deg,#d4a017,#b8860b);border-color:#b8860b;color:#fff}
+  .btn.whats{background:#25d366;border-color:#1da851;color:#06351a;flex:1 1 200px}
+  .btn.done-btn{background:var(--green-soft);border-color:#bfe6cf;color:var(--green)}
+  .btn.warn-btn{background:var(--amber-soft);border-color:#f0d9a0;color:var(--amber)}
+  .btn.danger-btn{background:#fff;border-color:#f2c4c0;color:var(--red)}
+  .btn.small{min-height:46px;padding:8px 14px;font-size:15px}
+  .btn svg{width:20px;height:20px;flex:0 0 auto}
+  .empty{
+    text-align:center;background:#fff;border:2px dashed var(--line);border-radius:var(--radius);
+    padding:34px 20px;color:var(--muted);
+  }
+  .empty .big{font-size:44px;line-height:1}
+  .empty h3{color:var(--rose-deep);font-size:24px;margin:10px 0 4px}
+  .empty p{margin:0 0 16px}
+  .notice{
+    background:var(--gold-soft);border:1px solid #e5cf8f;border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  }
+  .notice p{margin:0;flex:1;min-width:200px}
+
+  /* ---------- semana ---------- */
+  .week-day{margin-bottom:18px}
+  .week-day > h3{
+    font-size:21px;color:var(--rose-deep);margin-bottom:8px;
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;
+  }
+  .week-day > h3 .sum{font-family:inherit;font-size:15px;color:var(--muted);font-weight:700}
+  .week-day > h3 > span:first-child::first-letter{text-transform:uppercase}
+  .week-day.is-today > h3{color:var(--rose)}
+  .mini{
+    display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);
+    border-radius:16px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:left;color:var(--ink);
+  }
+  .mini .t{font-weight:800;color:var(--rose-deep);font-size:19px;flex:0 0 auto}
+  .mini .who{flex:1;min-width:0}
+  .mini .who strong{display:block;overflow-wrap:anywhere}
+  .mini .who span{color:var(--muted);font-size:15px}
+  .mini .p{font-weight:800;white-space:nowrap}
+
+  /* ---------- formulários ---------- */
+  form.panel,.panel{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:var(--shadow);margin-bottom:16px;
+  }
+  label{display:block;font-weight:800;color:var(--rose-deep);margin:14px 0 6px;font-size:17px}
+  label:first-child{margin-top:0}
+  input,select,textarea{
+    width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;
+    background:#fff;color:var(--ink);font-size:18px;
+  }
+  textarea{min-height:76px;resize:vertical}
+  input:focus,select:focus,textarea:focus{border-color:var(--pink);outline:none;box-shadow:0 0 0 3px var(--pink-soft)}
+  .row2{display:grid;gap:0 14px}
+  @media(min-width:620px){.row2{grid-template-columns:1fr 1fr}}
+  .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .form-actions .btn{flex:1 1 180px;font-size:18px}
+  .alert{
+    display:none;background:var(--amber-soft);border:1px solid #f0d9a0;color:#6d4c00;
+    border-radius:14px;padding:12px 14px;margin-top:16px;font-weight:700;
+  }
+  .alert.show{display:block}
+  .service-pick-info{color:var(--muted);font-size:16px;margin-top:6px;font-weight:700}
+
+  /* ---------- ganhos ---------- */
+  .gain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .gain{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 10px;text-align:center;box-shadow:var(--shadow)}
+  .gain small{display:block;font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .gain strong{display:block;font-size:clamp(20px,5.6vw,30px);color:var(--rose-deep);margin-top:4px;white-space:nowrap}
+  .gain span{font-size:14px;color:var(--muted)}
+  .bar-row{margin:12px 0}
+  .bar-row .bar-label{display:flex;justify-content:space-between;gap:10px;font-weight:700;flex-wrap:wrap}
+  .bar-track{height:16px;background:var(--pink-soft);border-radius:999px;overflow:hidden;margin-top:5px}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--rose));border-radius:999px;min-width:4px}
+  .stat-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .stat-line:last-child{border-bottom:none}
+
+  /* ---------- flutuante / toast / modal ---------- */
+  .fab{
+    position:fixed;right:16px;z-index:30;border:none;border-radius:999px;
+    background:linear-gradient(120deg,var(--rose),var(--rose-2));color:#fff;
+    font-size:19px;font-weight:800;padding:16px 24px;min-height:60px;
+    box-shadow:0 14px 32px color-mix(in srgb,var(--rose) 45%,transparent);
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,20px);z-index:50;opacity:0;pointer-events:none;
+    background:var(--rose-deep);color:#fff;font-weight:800;border-radius:999px;padding:14px 22px;
+    transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;
+    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .modal-bg{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;
+    align-items:center;justify-content:center;padding:18px;
+  }
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:24px;padding:24px;max-width:440px;width:100%;box-shadow:var(--shadow)}
+  .modal h3{font-size:26px;color:var(--rose-deep);margin-bottom:8px}
+  .modal p{color:var(--muted);margin:0 0 18px}
+  .modal .form-actions{margin-top:0}
+  footer{max-width:920px;margin:26px auto 0;padding:0 16px;color:var(--muted);font-size:15px;text-align:center}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+
+  /* ---------- meu link de agendamento ---------- */
+  .hero-link{
+    display:block;width:100%;margin-top:14px;border:2px solid var(--gold-soft);
+    background:linear-gradient(120deg,#d4a017,#b8860b);color:#fff;border-radius:16px;
+    padding:14px 16px;font-weight:800;font-size:18px;min-height:56px;
+  }
+  .day-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .day-toggle{
+    flex:1 1 12%;min-width:64px;border:2px solid var(--line);background:#fff;color:var(--muted);
+    border-radius:14px;padding:10px 6px;font-weight:800;font-size:16px;min-height:52px;
+  }
+  .day-toggle.on{background:var(--rose);border-color:var(--rose);color:#fff}
+  .steps{margin:0;padding-left:22px}
+  .steps li{margin:8px 0}
+  .link-box{
+    width:100%;border:2px dashed var(--pink);border-radius:14px;background:var(--blush);
+    padding:12px 14px;font-size:15px;color:var(--rose-deep);word-break:break-all;
+    min-height:76px;resize:none;
+  }
+  .link-status{font-weight:700;margin:12px 0 0}
+  .link-status.ok{color:var(--green)}
+  .link-status.missing{color:var(--amber)}
+  .btn.disabled{opacity:.45;pointer-events:none}
+  .file-warning{
+    display:none;background:var(--amber-soft);border:1px solid #f0d9a0;color:#6d4c00;
+    border-radius:14px;padding:12px 14px;margin-top:14px;font-weight:700;
+  }
+  .file-warning.show{display:block}
+
+  /* ---------- tela pública da cliente ---------- */
+  #publicView{display:none}
+  body.public-mode .hero,body.public-mode .tabs,body.public-mode > main,
+  body.public-mode footer,body.public-mode .fab{display:none}
+  body.public-mode #publicView{display:block}
+  .preview-banner{
+    display:none;background:var(--gold-soft);color:#6d4c00;font-weight:800;
+    padding:12px 16px;text-align:center;
+  }
+  .preview-banner.show{display:block}
+  .preview-banner .btn{margin-left:10px}
+  .pub-hero{
+    background:
+      radial-gradient(circle at 88% -10%, rgba(246,231,193,.55), transparent 42%),
+      radial-gradient(circle at -10% 110%, color-mix(in srgb,var(--pink) 55%,transparent), transparent 45%),
+      linear-gradient(135deg,var(--rose-deep),var(--rose) 55%,var(--rose-2));
+    color:#fff;padding:30px 18px 24px;border-bottom:4px solid var(--gold-soft);text-align:center;
+  }
+  .pub-hero .kicker{letter-spacing:.22em;text-transform:uppercase;font-size:13px;font-weight:700;color:var(--gold-soft);margin:0 0 6px}
+  .pub-hero h1{font-size:clamp(32px,8vw,48px)}
+  .pub-hero p{margin:8px auto 0;color:var(--hero-sub);max-width:32em}
+  .pub-main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+  .pub-step{margin-bottom:22px}
+  .pub-step > h2{font-size:25px;color:var(--rose-deep);margin-bottom:10px}
+  .pub-step > h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+    border-radius:50%;background:var(--rose);color:#fff;font-size:18px;margin-right:8px;
+    font-family:inherit;vertical-align:middle;
+  }
+  .pick-grid{display:grid;gap:10px}
+  @media(min-width:620px){.pick-grid{grid-template-columns:1fr 1fr}}
+  .pick{
+    text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;
+    padding:14px 16px;color:var(--ink);min-height:60px;width:100%;
+  }
+  .pick strong{display:block;font-size:19px;color:var(--rose-deep)}
+  .pick span{color:var(--muted);font-size:15px;font-weight:700}
+  .pick.sel{border-color:var(--rose);background:var(--pink-soft);box-shadow:var(--shadow)}
+  .day-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .day-pick-btn{
+    background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 6px;
+    color:var(--ink);text-align:center;min-height:72px;width:100%;
+  }
+  .day-pick-btn small{display:block;font-weight:800;color:var(--muted);text-transform:capitalize}
+  .day-pick-btn strong{display:block;font-size:20px;color:var(--rose-deep)}
+  .day-pick-btn.sel{border-color:var(--rose);background:var(--pink-soft);box-shadow:var(--shadow)}
+  .slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .slot{
+    background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 6px;
+    font-weight:800;font-size:19px;color:var(--rose-deep);min-height:56px;width:100%;
+  }
+  .slot.sel{background:var(--rose);border-color:var(--rose);color:#fff}
+  .pub-note{color:var(--muted);font-size:16px;margin:10px 0 0}
+  .pub-summary{
+    background:linear-gradient(120deg,var(--pink-soft),#fff);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px;font-size:18px;margin-bottom:14px;
+  }
+  .pub-summary strong{color:var(--rose-deep)}
+  .btn.big-whats{width:100%;font-size:20px;min-height:64px;border-radius:16px}
+  .pub-success{display:none;color:var(--green);font-weight:800;text-align:center;margin:14px 0 0}
+  .pub-success.show{display:block}
+
+  /* ---------- profissionais ---------- */
+  .avatar{
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    width:44px;height:44px;border-radius:50%;color:#fff;font-weight:800;font-size:19px;
+    overflow:hidden;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar.small{width:30px;height:30px;font-size:14px}
+  .prof-line{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-weight:800;color:var(--rose-deep)}
+  .prof-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;
+    color:var(--rose-deep);border-radius:999px;padding:7px 14px 7px 8px;font-weight:800;font-size:16px;min-height:48px;
+  }
+  .chip.plain{padding-left:16px}
+  .chip.sel{background:var(--rose);border-color:var(--rose);color:#fff}
+  .chip.inactive{opacity:.55}
+  .swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .swatch{
+    width:52px;height:52px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);
+    padding:0;min-height:52px;
+  }
+  .swatch.sel{box-shadow:0 0 0 4px var(--rose-deep)}
+  .prof-head{display:flex;gap:14px;align-items:center}
+  .prof-head .avatar{width:64px;height:64px;font-size:27px}
+  .prof-head h3{font-size:25px}
+  .badge.inativa{background:var(--grey-soft);color:var(--muted)}
+  .badge.ativa{background:var(--green-soft);color:var(--green)}
+  .photo-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .photo-row .avatar{width:64px;height:64px;font-size:27px}
+  .pick .pick-head{display:flex;gap:12px;align-items:center}
+  .pick .pick-head .avatar{width:52px;height:52px;font-size:22px}
+  .prof-gain-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .prof-gain-row:last-child{border-bottom:none}
+  .prof-gain-row .who{flex:1;min-width:140px}
+  .prof-gain-row .who strong{display:block;color:var(--rose-deep)}
+  .prof-gain-row .who span{color:var(--muted);font-size:15px}
+  .prof-gain-nums{display:flex;gap:16px;flex-wrap:wrap;text-align:right}
+  .prof-gain-nums small{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .prof-gain-nums strong{color:var(--rose-deep);font-size:19px;white-space:nowrap}
+  .prof-gain-row.total-row{background:var(--pink-soft);border-radius:14px;padding:12px;margin-top:6px}
+
+  /* ---------- caixa / financeiro ---------- */
+  .fin-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .fin-big{border:none;border-radius:18px;color:#fff;font-size:24px;font-weight:800;
+    min-height:72px;padding:16px 10px;box-shadow:var(--shadow)}
+  .fin-big.in{background:linear-gradient(120deg,#159a52,#0d7a3e)}
+  .fin-big.out{background:linear-gradient(120deg,#d64541,#b3261e)}
+  .fin-big small{display:block;font-size:15px;font-weight:700;opacity:.92}
+  .cat-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .cat-chip{border:2px solid var(--line);background:#fff;color:var(--rose-deep);
+    border-radius:999px;padding:10px 18px;font-weight:800;font-size:17px;min-height:52px}
+  .cat-chip.sel{background:var(--rose);border-color:var(--rose);color:#fff}
+  .fin-form{display:none}
+  .fin-form.show{display:block}
+  .gain.pos strong{color:var(--green)}
+  .gain.neg strong{color:var(--red)}
+  .fin-legend{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;margin-bottom:10px}
+  .fin-legend i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+  .fin-chart{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:8px}
+  .fin-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .fin-bars{display:flex;align-items:flex-end;gap:4px;height:118px;width:100%;justify-content:center}
+  .fin-bar{width:38%;max-width:30px;border-radius:8px 8px 0 0;min-height:3px}
+  .fin-bar.in{background:#159a52}
+  .fin-bar.out{background:#d64541}
+  .fin-col .m{font-weight:800;color:var(--rose-deep);text-transform:capitalize;margin-top:6px;font-size:15px}
+  .fin-col .v{font-size:12.5px;color:var(--muted);font-weight:700;text-align:center;line-height:1.25}
+  .meta-track{height:22px;background:var(--pink-soft);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+  .meta-fill{height:100%;background:linear-gradient(90deg,#159a52,#0d7a3e);border-radius:999px;min-width:0;transition:width .4s}
+  .mov{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .mov:last-child{border-bottom:none}
+  .mov .sign{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:24px;font-weight:800;color:#fff}
+  .mov .sign.in{background:#159a52}
+  .mov .sign.out{background:#d64541}
+  .mov .who{flex:1;min-width:150px}
+  .mov .who strong{display:block;color:var(--rose-deep);overflow-wrap:anywhere}
+  .mov .who span{color:var(--muted);font-size:15px}
+  .mov .val{font-weight:800;font-size:20px;white-space:nowrap}
+  .mov .val.in{color:var(--green)}
+  .mov .val.out{color:var(--red)}
+  .badge.auto{background:var(--green-soft);color:var(--green)}
+
+  /* ---------- cor do aplicativo ---------- */
+  .theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:10px}
+  .theme-btn{display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:#fff;
+    border-radius:16px;padding:12px;font-weight:800;font-size:16px;color:var(--ink);min-height:60px;text-align:left}
+  .theme-btn .dot{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2px solid #fff;
+    box-shadow:0 0 0 2px var(--line)}
+  .theme-btn.sel{border-color:var(--rose);background:var(--pink-soft)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <p class="kicker">Unhas · Cílios · Sobrancelha</p>
+    <h1>Agenda da <span class="gold">Manicure</span></h1>
+    <p class="sub">Seus horários, suas clientes e seus ganhos — tudo organizado num lugar só, sem caderninho perdido.</p>
+    <p class="today-line" id="todayLine"></p>
+    <div class="totals" role="group" aria-label="Ganhos">
+      <button type="button" class="total" data-goto="ganhos"><small>Saldo de hoje</small><strong id="gainDay">R$ 0</strong><span>entrou menos saiu · toque p/ ver</span></button>
+      <button type="button" class="total" data-goto="ganhos"><small>Saldo da semana</small><strong id="gainWeek">R$ 0</strong><span>segunda a domingo</span></button>
+      <button type="button" class="total" data-goto="ganhos"><small>Saldo do mês</small><strong id="gainMonth">R$ 0</strong><span>toque p/ abrir o caixa</span></button>
+    </div>
+    <button type="button" class="hero-link" data-goto="link">Meu link de agendamento — mande para a cliente agendar sozinha</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Partes da agenda">
+  <div class="tabs-in" role="tablist">
+    <button type="button" class="tab" role="tab" data-view="hoje" aria-selected="true">Hoje</button>
+    <button type="button" class="tab" role="tab" data-view="semana" aria-selected="false">Semana</button>
+    <button type="button" class="tab" role="tab" data-view="agendar" aria-selected="false">Agendar</button>
+    <button type="button" class="tab" role="tab" data-view="equipe" aria-selected="false">Equipe</button>
+    <button type="button" class="tab" role="tab" data-view="servicos" aria-selected="false">Serviços</button>
+    <button type="button" class="tab" role="tab" data-view="clientes" aria-selected="false">Clientes</button>
+    <button type="button" class="tab" role="tab" data-view="ganhos" aria-selected="false">Caixa</button>
+    <button type="button" class="tab" role="tab" data-view="link" aria-selected="false">Meu link</button>
+  </div>
+</nav>
+
+<main>
+  <!-- HOJE -->
+  <section class="view active" id="view-hoje" aria-label="Agenda do dia">
+    <div id="exampleNotice"></div>
+    <div class="day-nav">
+      <button type="button" class="nav-btn" id="prevDay" aria-label="Dia anterior">‹</button>
+      <div class="day-title" id="dayTitle"></div>
+      <button type="button" class="nav-btn" id="nextDay" aria-label="Próximo dia">›</button>
+    </div>
+    <div style="text-align:center;margin-bottom:12px">
+      <button type="button" class="today-btn" id="goToday">Voltar para hoje</button>
+    </div>
+    <div class="prof-filter" id="dayProfFilter" role="group" aria-label="Filtrar por profissional"></div>
+    <div class="day-summary" id="daySummary"></div>
+    <div class="cards" id="dayList"></div>
+  </section>
+
+  <!-- SEMANA -->
+  <section class="view" id="view-semana" aria-label="Agenda da semana">
+    <h2>Minha semana</h2>
+    <p class="hint">Toque num horário para abrir o dia e marcar feito, falta ou mandar o lembrete.</p>
+    <div class="day-nav">
+      <button type="button" class="nav-btn" id="prevWeek" aria-label="Semana anterior">‹</button>
+      <div class="day-title" id="weekTitle"></div>
+      <button type="button" class="nav-btn" id="nextWeek" aria-label="Próxima semana">›</button>
+    </div>
+    <div id="weekList"></div>
+  </section>
+
+  <!-- AGENDAR -->
+  <section class="view" id="view-agendar" aria-label="Agendar cliente">
+    <h2 id="bookingTitle">Agendar cliente</h2>
+    <p class="hint">Preencha e toque em salvar. A cliente fica guardada para a próxima vez.</p>
+    <form class="panel" id="bookingForm" novalidate>
+      <label for="bkName">Nome da cliente *</label>
+      <input id="bkName" type="text" autocomplete="name" placeholder="Ex.: Maria Silva" list="clientNames" required>
+      <datalist id="clientNames"></datalist>
+
+      <label for="bkPhone">WhatsApp da cliente (com DDD)</label>
+      <input id="bkPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex.: (61) 99999-9999">
+
+      <label for="bkProfessional">Profissional *</label>
+      <select id="bkProfessional" required></select>
+      <p class="service-pick-info" id="bkProfessionalInfo"></p>
+
+      <label for="bkService">Serviço *</label>
+      <select id="bkService" required></select>
+      <p class="service-pick-info" id="bkServiceInfo"></p>
+
+      <div class="row2">
+        <div>
+          <label for="bkDate">Data *</label>
+          <input id="bkDate" type="date" required>
+        </div>
+        <div>
+          <label for="bkTime">Hora *</label>
+          <input id="bkTime" type="time" required>
+        </div>
+      </div>
+
+      <label for="bkNotes">Observação (se quiser)</label>
+      <textarea id="bkNotes" placeholder="Ex.: prefere esmalte vermelho, alergia a acetona…"></textarea>
+
+      <div class="alert" id="bkConflict" role="alert"></div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="bkSubmit">Salvar horário</button>
+        <button type="button" class="btn" id="bkCancelEdit" style="display:none">Cancelar edição</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- EQUIPE -->
+  <section class="view" id="view-equipe" aria-label="Minha equipe">
+    <h2>Minha equipe</h2>
+    <p class="hint">Cadastre cada profissional do salão — manicure, lash, sobrancelha. Cada uma tem seus dias e horários, aparece na agenda com a cor dela e a cliente escolhe quem vai atender no link de agendamento.</p>
+    <form class="panel" id="profForm" novalidate>
+      <h3 id="profFormTitle" style="font-size:23px;color:var(--rose-deep)">Nova profissional</h3>
+      <label for="prName">Nome da profissional *</label>
+      <input id="prName" type="text" autocomplete="name" placeholder="Ex.: Ana Paula">
+      <label for="prSpecialty">Especialidade *</label>
+      <input id="prSpecialty" type="text" list="specialtyList" placeholder="Ex.: Manicure, Lash designer…">
+      <datalist id="specialtyList">
+        <option value="Manicure"></option>
+        <option value="Pedicure"></option>
+        <option value="Manicure e pedicure"></option>
+        <option value="Unhas em gel"></option>
+        <option value="Lash designer (cílios)"></option>
+        <option value="Designer de sobrancelha"></option>
+        <option value="Manicure e sobrancelha"></option>
+      </datalist>
+      <label>Cor dela na agenda</label>
+      <div class="swatches" id="prColors" role="group" aria-label="Cor da profissional"></div>
+      <label>Foto (se quiser)</label>
+      <div class="photo-row">
+        <span class="avatar" id="prPhotoPreview" style="background:var(--rose)">?</span>
+        <button type="button" class="btn small" id="prPhotoBtn">Escolher foto</button>
+        <button type="button" class="btn small danger-btn" id="prPhotoRemove" style="display:none">Tirar foto</button>
+        <input type="file" id="prPhotoFile" accept="image/*" class="sr-only" aria-label="Foto da profissional">
+      </div>
+      <p class="service-pick-info">Sem foto, aparece a inicial do nome na cor dela. A foto fica na sua agenda; no link da cliente aparece a inicial.</p>
+      <label>Dias que ela atende *</label>
+      <div class="day-pick" id="prDays" role="group" aria-label="Dias de atendimento da profissional">
+        <button type="button" class="day-toggle" data-day="1" aria-pressed="false">Seg</button>
+        <button type="button" class="day-toggle" data-day="2" aria-pressed="false">Ter</button>
+        <button type="button" class="day-toggle" data-day="3" aria-pressed="false">Qua</button>
+        <button type="button" class="day-toggle" data-day="4" aria-pressed="false">Qui</button>
+        <button type="button" class="day-toggle" data-day="5" aria-pressed="false">Sex</button>
+        <button type="button" class="day-toggle" data-day="6" aria-pressed="false">Sáb</button>
+        <button type="button" class="day-toggle" data-day="0" aria-pressed="false">Dom</button>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="prOpen">Começa às</label>
+          <input id="prOpen" type="time">
+        </div>
+        <div>
+          <label for="prClose">Termina às</label>
+          <input id="prClose" type="time">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="prLunchStart">Pausa (almoço) das</label>
+          <input id="prLunchStart" type="time">
+        </div>
+        <div>
+          <label for="prLunchEnd">até às</label>
+          <input id="prLunchEnd" type="time">
+        </div>
+      </div>
+      <label for="prActive">Situação</label>
+      <select id="prActive">
+        <option value="1">Ativa — aparece na agenda e no link da cliente</option>
+        <option value="0">Inativa — de folga, férias ou saiu (some do link)</option>
+      </select>
+      <div class="form-actions">
+        <button type="submit" class="btn gold" id="prSubmit">Adicionar profissional</button>
+        <button type="button" class="btn" id="prCancelEdit" style="display:none">Cancelar edição</button>
+      </div>
+    </form>
+    <div class="cards two" id="profList"></div>
+  </section>
+
+  <!-- SERVIÇOS -->
+  <section class="view" id="view-servicos" aria-label="Meus serviços">
+    <h2>Meus serviços</h2>
+    <p class="hint">Coloque o preço e o tempo de cada serviço do seu jeito. Vale para manicure, pedicure, cílios e sobrancelha.</p>
+    <form class="panel" id="serviceForm" novalidate>
+      <h3 id="serviceFormTitle" style="font-size:23px;color:var(--rose-deep)">Novo serviço</h3>
+      <label for="svName">Nome do serviço *</label>
+      <input id="svName" type="text" placeholder="Ex.: Manicure, Alongamento de cílios…">
+      <div class="row2">
+        <div>
+          <label for="svPrice">Preço (R$) *</label>
+          <input id="svPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ex.: 35">
+        </div>
+        <div>
+          <label for="svDuration">Duração (minutos) *</label>
+          <input id="svDuration" type="number" inputmode="numeric" min="5" step="5" placeholder="Ex.: 45">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn gold" id="svSubmit">Adicionar serviço</button>
+        <button type="button" class="btn" id="svCancelEdit" style="display:none">Cancelar edição</button>
+      </div>
+    </form>
+    <div class="cards two" id="serviceList"></div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section class="view" id="view-clientes" aria-label="Minhas clientes">
+    <h2>Minhas clientes</h2>
+    <p class="hint">Quem você agenda fica salva aqui, com WhatsApp e histórico.</p>
+    <div class="panel">
+      <label for="clientSearch">Procurar cliente</label>
+      <input id="clientSearch" type="search" placeholder="Digite o nome…">
+    </div>
+    <div class="cards two" id="clientList"></div>
+  </section>
+
+  <!-- GANHOS -->
+  <section class="view" id="view-ganhos" aria-label="Meu caixa">
+    <h2>Meu caixa</h2>
+    <p class="hint">Atendimento marcado como <strong>feito</strong> já entra aqui sozinho. Você só anota o que saiu (material, aluguel, transporte…) e qualquer outro dinheiro que entrar.</p>
+    <div class="gain-grid">
+      <div class="gain" id="gDayCard"><small>Saldo de hoje</small><strong id="gDay">R$ 0</strong><span id="gDayCount"></span></div>
+      <div class="gain" id="gWeekCard"><small>Saldo da semana</small><strong id="gWeek">R$ 0</strong><span id="gWeekCount"></span></div>
+      <div class="gain" id="gMonthCard"><small>Saldo do mês</small><strong id="gMonth">R$ 0</strong><span id="gMonthCount"></span></div>
+    </div>
+    <div class="fin-actions">
+      <button type="button" class="fin-big in" id="finInBtn">+ Entrou<small>recebi um dinheiro</small></button>
+      <button type="button" class="fin-big out" id="finOutBtn">− Saiu<small>paguei alguma coisa</small></button>
+    </div>
+    <form class="panel fin-form" id="finForm" novalidate>
+      <h3 id="finFormTitle" style="font-size:24px;color:var(--rose-deep)">Entrou dinheiro</h3>
+      <label for="finAmount">Quanto? (R$) *</label>
+      <input id="finAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ex.: 50">
+      <label>É de quê? *</label>
+      <div class="cat-chips" id="finCats" role="group" aria-label="Categoria"></div>
+      <label for="finDesc">Descrição (se quiser)</label>
+      <input id="finDesc" type="text" placeholder="Ex.: esmaltes novos, aluguel de janeiro…">
+      <label for="finDate">Data *</label>
+      <input id="finDate" type="date">
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="finSubmit">Salvar no caixa</button>
+        <button type="button" class="btn" id="finCancel">Cancelar</button>
+      </div>
+    </form>
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep);margin-bottom:6px">Meta do mês (se quiser)</h3>
+      <p style="color:var(--muted);margin:0">Quanto você quer que entre neste mês? A barrinha mostra o quanto já chegou lá.</p>
+      <div id="finGoalBox"></div>
+      <div class="row2">
+        <div>
+          <label for="finGoal">Meta de entradas do mês (R$)</label>
+          <input id="finGoal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ex.: 3000">
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:10px;padding-bottom:2px">
+          <button type="button" class="btn gold" id="finGoalSave" style="flex:1">Salvar meta</button>
+          <button type="button" class="btn" id="finGoalClear">Sem meta</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep);margin-bottom:8px">Entrou × saiu — últimos 6 meses</h3>
+      <div class="fin-legend"><span><i style="background:#159a52"></i>Entrou</span><span><i style="background:#d64541"></i>Saiu</span></div>
+      <div class="fin-chart" id="finChart"></div>
+      <h3 style="font-size:21px;color:var(--rose-deep);margin:18px 0 4px">Para onde foi o dinheiro neste mês</h3>
+      <div id="finCatBars"></div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep);margin-bottom:10px">Movimentos</h3>
+      <div class="prof-filter" id="finFilter" role="group" aria-label="Período dos movimentos">
+        <button type="button" class="chip plain" data-fin-filter="hoje">Hoje</button>
+        <button type="button" class="chip plain" data-fin-filter="semana">Semana</button>
+        <button type="button" class="chip plain sel" data-fin-filter="mes">Mês</button>
+        <button type="button" class="chip plain" data-fin-filter="tudo">Tudo</button>
+      </div>
+      <div id="finList"></div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep);margin-bottom:6px">Resumo do mês</h3>
+      <div id="monthStats"></div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep);margin-bottom:6px">Ganhos por profissional</h3>
+      <div id="profGains"></div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep)">O que mais rendeu no mês</h3>
+      <div id="serviceBars"></div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep);margin-bottom:6px">Cópia de segurança</h3>
+      <p style="color:var(--muted);margin:0 0 14px">Sua agenda fica salva neste aparelho. Baixe uma cópia de vez em quando — se trocar de celular, é só restaurar aqui.</p>
+      <div class="form-actions" style="margin-top:0">
+        <button type="button" class="btn gold" id="exportBtn">Baixar cópia dos dados</button>
+        <button type="button" class="btn" id="importBtn">Restaurar cópia</button>
+        <input type="file" id="importFile" accept="application/json,.json" class="sr-only" aria-label="Arquivo da cópia">
+      </div>
+    </div>
+  </section>
+
+  <!-- MEU LINK -->
+  <section class="view" id="view-link" aria-label="Meu link de agendamento">
+    <h2>Meu link de agendamento</h2>
+    <p class="hint">Você manda <strong>um link</strong> para a cliente. Ela abre, escolhe o serviço, o dia e o horário — e o pedido <strong>chega no seu WhatsApp</strong>, prontinho. Aí você confirma com ela e lança o horário aqui na agenda.</p>
+
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep)">Cor do aplicativo</h3>
+      <p class="pub-note" style="margin-top:4px">Toque numa cor e o aplicativo inteiro muda na hora — inclusive a tela que a cliente vê no link.</p>
+      <div class="theme-grid" id="themePick" role="group" aria-label="Cor do aplicativo"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep)">1. Seus dados</h3>
+      <label for="pfSalon">Nome do salão (ou o seu nome) *</label>
+      <input id="pfSalon" type="text" autocomplete="organization" placeholder="Ex.: Studio da Ana — Unhas e Cílios">
+
+      <label for="pfPhone">Seu WhatsApp (com DDD) *</label>
+      <input id="pfPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex.: (61) 99999-9999">
+      <p class="service-pick-info">É para este número que o pedido de agendamento da cliente vai chegar.</p>
+
+      <label>Dias de atendimento do salão</label>
+      <p class="service-pick-info">Horário geral do salão. Cada profissional tem os dias e horários dela na aba Equipe — é o horário dela que a cliente vê no link.</p>
+      <div class="day-pick" id="pfDays" role="group" aria-label="Dias de atendimento">
+        <button type="button" class="day-toggle" data-day="1" aria-pressed="false">Seg</button>
+        <button type="button" class="day-toggle" data-day="2" aria-pressed="false">Ter</button>
+        <button type="button" class="day-toggle" data-day="3" aria-pressed="false">Qua</button>
+        <button type="button" class="day-toggle" data-day="4" aria-pressed="false">Qui</button>
+        <button type="button" class="day-toggle" data-day="5" aria-pressed="false">Sex</button>
+        <button type="button" class="day-toggle" data-day="6" aria-pressed="false">Sáb</button>
+        <button type="button" class="day-toggle" data-day="0" aria-pressed="false">Dom</button>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="pfOpen">Começa às</label>
+          <input id="pfOpen" type="time">
+        </div>
+        <div>
+          <label for="pfClose">Termina às</label>
+          <input id="pfClose" type="time">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="pfLunchStart">Pausa (almoço) das</label>
+          <input id="pfLunchStart" type="time">
+        </div>
+        <div>
+          <label for="pfLunchEnd">até às</label>
+          <input id="pfLunchEnd" type="time">
+        </div>
+      </div>
+      <label for="pfStep">Horários de quanto em quanto tempo?</label>
+      <select id="pfStep">
+        <option value="30">De 30 em 30 minutos</option>
+        <option value="45">De 45 em 45 minutos</option>
+        <option value="60">De 1 em 1 hora</option>
+        <option value="90">De 1h30 em 1h30</option>
+      </select>
+      <p class="service-pick-info" id="pfServicesInfo"></p>
+      <p class="service-pick-info" id="pfProfsInfo"></p>
+      <div class="form-actions">
+        <button type="button" class="btn" id="pfGoServices">Ver meus serviços e preços</button>
+        <button type="button" class="btn" id="pfGoTeam">Ver minha equipe</button>
+      </div>
+      <p class="pub-note">Tudo fica salvo automaticamente neste aparelho.</p>
+    </div>
+
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep);margin-bottom:10px">2. Seu link</h3>
+      <label for="linkBox" class="sr-only">Seu link de agendamento</label>
+      <textarea class="link-box" id="linkBox" readonly rows="3"></textarea>
+      <p class="link-status" id="linkStatus"></p>
+      <div class="file-warning" id="fileWarning">Você abriu o aplicativo pelo arquivo guardado no aparelho. Para a cliente conseguir abrir, abra o aplicativo pelo endereço publicado dele (o link do site) e gere o link lá — aí é só copiar e enviar.</div>
+      <div class="form-actions">
+        <button type="button" class="btn gold" id="copyLinkBtn">Copiar link</button>
+        <a class="btn whats" id="sendLinkBtn" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+        <button type="button" class="btn" id="previewBtn">Ver como a cliente vê</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="font-size:23px;color:var(--rose-deep);margin-bottom:8px">Como funciona</h3>
+      <ol class="steps">
+        <li>Você envia o link para a cliente (WhatsApp, Instagram, onde quiser).</li>
+        <li>Ela escolhe a profissional (ou “qualquer uma”), o serviço, o dia e o horário, e coloca o nome e o WhatsApp dela.</li>
+        <li>O pedido <strong>chega no seu WhatsApp</strong> com tudo preenchido.</li>
+        <li>Você confirma com ela e toca em <strong>+ Novo horário</strong> para lançar na agenda.</li>
+      </ol>
+      <p class="pub-note">Se você mudar preço, serviço ou horário de atendimento, gere e envie o link de novo — o link antigo continua com os dados antigos.</p>
+    </div>
+  </section>
+</main>
+
+<!-- TELA PÚBLICA DA CLIENTE (abre pelo link de agendamento) -->
+<section id="publicView" aria-label="Agendar horário">
+  <div class="preview-banner" id="previewBanner">
+    Você está vendo a tela do jeito que a cliente vê.
+    <button type="button" class="btn small primary" id="previewBack">Voltar para minha agenda</button>
+  </div>
+  <div class="pub-hero">
+    <p class="kicker">Agendamento online</p>
+    <h1 id="pubSalon">Agende seu horário</h1>
+    <p>Escolha a profissional, o serviço, o dia e o horário. No final, seu pedido vai direto para o WhatsApp — é só enviar a mensagem pronta.</p>
+  </div>
+  <div class="pub-main">
+    <div id="pubError" style="display:none">
+      <div class="empty">
+        <div class="big" aria-hidden="true">💅</div>
+        <h3>Este link não abriu direito</h3>
+        <p>Ele pode ter sido cortado ao enviar. Peça o link de agendamento de novo, completinho.</p>
+        <button type="button" class="btn primary" id="pubErrorBack">Abrir a agenda</button>
+      </div>
+    </div>
+    <div id="pubBooking">
+      <div class="pub-step">
+        <h2><span class="num">1</span>Com quem você quer agendar?</h2>
+        <div class="pick-grid" id="pubProfs"></div>
+      </div>
+      <div class="pub-step">
+        <h2><span class="num">2</span>Qual serviço você quer?</h2>
+        <div class="pick-grid" id="pubServices"></div>
+      </div>
+      <div class="pub-step">
+        <h2><span class="num">3</span>Qual dia fica bom?</h2>
+        <div class="day-grid" id="pubDays"></div>
+      </div>
+      <div class="pub-step">
+        <h2><span class="num">4</span>E o horário?</h2>
+        <div class="slot-grid" id="pubSlots"></div>
+        <p class="pub-note">Estes são os horários de atendimento da profissional escolhida. A confirmação final é pelo WhatsApp — se o horário já estiver ocupado, ela te oferece outro pertinho.</p>
+      </div>
+      <div class="pub-step">
+        <h2><span class="num">5</span>Seus dados</h2>
+        <div class="panel" style="margin-bottom:0">
+          <label for="pubName">Seu nome *</label>
+          <input id="pubName" type="text" autocomplete="name" placeholder="Ex.: Maria Silva">
+          <label for="pubPhone">Seu WhatsApp (com DDD) *</label>
+          <input id="pubPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex.: (61) 99999-9999">
+          <label for="pubNotes">Alguma observação? (se quiser)</label>
+          <textarea id="pubNotes" placeholder="Ex.: quero esmalte vermelho, primeira vez…"></textarea>
+        </div>
+      </div>
+      <div class="pub-summary" id="pubSummary"></div>
+      <div class="alert" id="pubAlert" role="alert" style="margin:0 0 14px"></div>
+      <a class="btn whats big-whats" id="pubConfirm" href="#" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a>
+      <p class="pub-success" id="pubSuccess">Prontinho! Abrimos seu WhatsApp com a mensagem pronta — é só enviar. 💖</p>
+      <p class="pub-note" style="text-align:center">Ao confirmar, abre o seu WhatsApp com o pedido preenchido. Você só confere e envia.</p>
+    </div>
+  </div>
+</section>
+
+<footer>Feita para manicure, pedicure, lash designer e designer de sobrancelha. Seus dados ficam só no seu aparelho.</footer>
+
+<button type="button" class="fab" id="fab">+ Novo horário</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Tem certeza?</h3>
+    <p id="modalText"></p>
+    <div class="form-actions">
+      <button type="button" class="btn danger-btn" id="modalYes">Sim, apagar</button>
+      <button type="button" class="btn primary" id="modalNo">Não, voltar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "agenda-da-manicure-v1";
+
+  /* ---------- utilidades ---------- */
+  function $(id){ return document.getElementById(id); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function money(v){
+    return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",
+      minimumFractionDigits:(Math.round(v*100)%100===0?0:2)});
+  }
+  function pad(n){ return (n<10?"0":"")+n; }
+  function toKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function fromKey(k){ var p=k.split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+  function todayKey(){ return toKey(new Date()); }
+  function addDays(k,n){ var d=fromKey(k); d.setDate(d.getDate()+n); return toKey(d); }
+  function mondayOf(k){ var d=fromKey(k); var dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow); return toKey(d); }
+  function fmtDate(k){
+    return fromKey(k).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  }
+  function fmtShort(k){
+    return fromKey(k).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+  }
+  function endTime(time,duration){
+    var p=time.split(":"); var mins=(+p[0])*60+(+p[1])+(+duration||0);
+    return pad(Math.floor(mins/60)%24)+":"+pad(mins%60);
+  }
+  function toMins(time){ var p=time.split(":"); return (+p[0])*60+(+p[1]); }
+  function digits(s){ return String(s||"").replace(/\D/g,""); }
+  function whatsNumber(phone){
+    var d=digits(phone);
+    if(d.length>=12 && d.slice(0,2)==="55") return d;
+    if(d.length>=10) return "55"+d;
+    return "";
+  }
+  function fmtPhone(phone){
+    var d=digits(phone);
+    if(d.length===11) return "("+d.slice(0,2)+") "+d.slice(2,7)+"-"+d.slice(7);
+    if(d.length===10) return "("+d.slice(0,2)+") "+d.slice(2,6)+"-"+d.slice(6);
+    return phone||"";
+  }
+
+  /* ---------- profissionais ---------- */
+  var PROF_COLORS=["#a4133c","#7b2d8b","#1d6fb8","#128c4b","#b8860b","#e05a1f","#0e7c86","#c2187a"];
+  function validColor(c){ return /^#[0-9a-fA-F]{6}$/.test(String(c||"")) ? c : PROF_COLORS[0]; }
+  function initialOf(name){
+    var t=String(name||"").trim();
+    return t ? t.charAt(0).toUpperCase() : "?";
+  }
+  function avatarHtml(name,color,photo,small){
+    var cls="avatar"+(small?" small":"");
+    if(photo) return '<span class="'+cls+'" style="background:'+validColor(color)+'"><img src="'+esc(photo)+'" alt=""></span>';
+    return '<span class="'+cls+'" style="background:'+validColor(color)+'" aria-hidden="true">'+esc(initialOf(name))+'</span>';
+  }
+  function defaultProfessional(profile,name,specialty,color){
+    profile=profile||{};
+    return {
+      id:uid(), name:name||"Profissional principal", specialty:specialty||"Manicure",
+      color:color||PROF_COLORS[0], photo:"", active:true,
+      days:(profile.days&&profile.days.length?profile.days.slice():[1,2,3,4,5,6]),
+      open:profile.open||"09:00", close:profile.close||"18:00",
+      lunchStart:profile.lunchStart||"", lunchEnd:profile.lunchEnd||""
+    };
+  }
+  function normalizeProfessional(raw,profile,idx){
+    if(!raw||typeof raw!=="object") return null;
+    var name=String(raw.name||"").trim().slice(0,60);
+    if(!name) return null;
+    var days=[];
+    if(Array.isArray(raw.days)) raw.days.forEach(function(d){
+      d=Number(d); if(d>=0&&d<=6&&days.indexOf(d)<0) days.push(d);
+    });
+    var photo=(typeof raw.photo==="string" && raw.photo.indexOf("data:image/")===0 && raw.photo.length<400000)
+      ? raw.photo : "";
+    return {
+      id:String(raw.id||uid()),
+      name:name,
+      specialty:String(raw.specialty||"Manicure").trim().slice(0,60)||"Manicure",
+      color:validColor(raw.color||PROF_COLORS[(idx||0)%PROF_COLORS.length]),
+      photo:photo,
+      active:raw.active!==false,
+      days:days.length?days:((profile&&profile.days&&profile.days.length)?profile.days.slice():[1,2,3,4,5,6]),
+      open:validTime(raw.open,(profile&&profile.open)||"09:00"),
+      close:validTime(raw.close,(profile&&profile.close)||"18:00"),
+      lunchStart:validTime(raw.lunchStart,""),
+      lunchEnd:validTime(raw.lunchEnd,"")
+    };
+  }
+  var DAY_NAMES=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+  var DAY_SHORT2=["dom","seg","ter","qua","qui","sex","sáb"];
+  function scheduleText(pr){
+    var order=[1,2,3,4,5,6,0];
+    var days=order.filter(function(d){ return pr.days.indexOf(d)>=0; })
+      .map(function(d){ return DAY_SHORT2[d]; }).join(", ");
+    var txt=(days||"sem dias")+" · "+pr.open+" às "+pr.close;
+    if(pr.lunchStart&&pr.lunchEnd) txt+=" · pausa "+pr.lunchStart+"–"+pr.lunchEnd;
+    return txt;
+  }
+
+  var WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23m4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28"/></svg>';
+
+  /* ---------- cor do aplicativo ---------- */
+  var THEMES={
+    rosa:{label:"Rosa",dot:"#c9184a",vars:{"--rose":"#a4133c","--rose-deep":"#7f0d2e","--rose-2":"#c9184a","--pink":"#ff5d8f","--pink-soft":"#ffe3ec","--blush":"#fff5f7","--ink":"#3d1220","--muted":"#8a5a6b","--line":"#f3cfdb","--grey-soft":"#f3e8ec","--hero-sub":"#ffd6e0"}},
+    roxo:{label:"Roxo",dot:"#8b3fc0",vars:{"--rose":"#6d28a8","--rose-deep":"#4a1a78","--rose-2":"#8b3fc0","--pink":"#b07fe8","--pink-soft":"#efe3fb","--blush":"#faf5ff","--ink":"#2c1540","--muted":"#7a6390","--line":"#e0cdf2","--grey-soft":"#efe8f5","--hero-sub":"#e3d0f7"}},
+    azul:{label:"Azul",dot:"#1280c9",vars:{"--rose":"#0f5e9c","--rose-deep":"#0a4473","--rose-2":"#1280c9","--pink":"#4aa8e0","--pink-soft":"#ddefFA","--blush":"#f2f8fd","--ink":"#122f42","--muted":"#5d7d92","--line":"#c4dfef","--grey-soft":"#e8f0f5","--hero-sub":"#c9e4f5"}},
+    verde:{label:"Verde",dot:"#1a9e5f",vars:{"--rose":"#127a4a","--rose-deep":"#0b5a36","--rose-2":"#1a9e5f","--pink":"#4cc38a","--pink-soft":"#ddf3e7","--blush":"#f2faf5","--ink":"#123526","--muted":"#5f8570","--line":"#c2e6d2","--grey-soft":"#e8f2ec","--hero-sub":"#c8ecd9"}},
+    coral:{label:"Coral",dot:"#e05a3a",vars:{"--rose":"#c73e2e","--rose-deep":"#99291d","--rose-2":"#e05a3a","--pink":"#ff8a70","--pink-soft":"#ffe7e0","--blush":"#fff6f3","--ink":"#40201a","--muted":"#96695e","--line":"#f2d2c8","--grey-soft":"#f5ece9","--hero-sub":"#ffd9cf"}},
+    preto:{label:"Preto e dourado",dot:"#26201c",vars:{"--rose":"#26201c","--rose-deep":"#14100e","--rose-2":"#3a312b","--pink":"#b8860b","--pink-soft":"#f6e7c1","--blush":"#faf7f2","--ink":"#241d18","--muted":"#85776a","--line":"#e6d9c8","--grey-soft":"#f0ebe4","--hero-sub":"#e8dcc4"}}
+  };
+  function validTheme(id){ return THEMES[id] ? id : "rosa"; }
+  function applyTheme(id){
+    var t=THEMES[validTheme(id)];
+    for(var k in t.vars) document.documentElement.style.setProperty(k,t.vars[k]);
+  }
+
+  /* ---------- link de agendamento (dados codificados no endereço) ---------- */
+  function b64urlEncode(str){
+    var bin;
+    if(window.TextEncoder){
+      var bytes=new TextEncoder().encode(str); bin="";
+      for(var i=0;i<bytes.length;i+=8192){
+        bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+      }
+    }else{
+      bin=unescape(encodeURIComponent(str));
+    }
+    return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function b64urlDecode(code){
+    var b64=code.replace(/-/g,"+").replace(/_/g,"/");
+    while(b64.length%4) b64+="=";
+    var bin=atob(b64);
+    if(window.TextDecoder){
+      var bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    return decodeURIComponent(escape(bin));
+  }
+  function validTime(t,fallback){
+    return (typeof t==="string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t)) ? t : fallback;
+  }
+  function defaultProfile(){
+    return {salon:"",phone:"",days:[1,2,3,4,5,6],open:"09:00",close:"18:00",
+            lunchStart:"",lunchEnd:"",step:60};
+  }
+  function buildPayload(profile,services,professionals,theme){
+    return {
+      v:2,
+      th:validTheme(theme),
+      s:String(profile.salon||"").slice(0,80),
+      p:digits(profile.phone),
+      d:(profile.days||[]).slice(),
+      o:profile.open, c:profile.close,
+      ls:profile.lunchStart||"", le:profile.lunchEnd||"",
+      t:Number(profile.step)||60,
+      sv:(services||[]).slice(0,30).map(function(s){
+        return [String(s.name||"").slice(0,60),Number(s.price)||0,Number(s.duration)||60];
+      }),
+      pr:(professionals||[]).filter(function(pr){ return pr.active!==false; }).slice(0,20).map(function(pr){
+        return [String(pr.name||"").slice(0,60),String(pr.specialty||"").slice(0,60),
+          validColor(pr.color),(pr.days||[]).slice(),pr.open,pr.close,
+          pr.lunchStart||"",pr.lunchEnd||""];
+      })
+    };
+  }
+  function normalizePayload(raw){
+    if(!raw || typeof raw!=="object") return null;
+    var days=[];
+    if(Array.isArray(raw.d)){
+      raw.d.forEach(function(d){
+        d=Number(d);
+        if(d>=0 && d<=6 && days.indexOf(d)<0) days.push(d);
+      });
+    }
+    var services=[];
+    if(Array.isArray(raw.sv)){
+      raw.sv.slice(0,30).forEach(function(s){
+        if(Array.isArray(s) && String(s[0]||"").trim()){
+          services.push({
+            name:String(s[0]).slice(0,60),
+            price:Math.max(0,Number(s[1])||0),
+            duration:Math.min(600,Math.max(5,Number(s[2])||60))
+          });
+        }
+      });
+    }
+    var step=[15,30,45,60,90,120].indexOf(Number(raw.t))>=0 ? Number(raw.t) : 60;
+    var professionals=[];
+    if(Array.isArray(raw.pr)){
+      raw.pr.slice(0,20).forEach(function(pr,i){
+        if(Array.isArray(pr) && String(pr[0]||"").trim()){
+          var pdays=[];
+          if(Array.isArray(pr[3])) pr[3].forEach(function(d){
+            d=Number(d); if(d>=0&&d<=6&&pdays.indexOf(d)<0) pdays.push(d);
+          });
+          professionals.push({
+            name:String(pr[0]).slice(0,60),
+            specialty:String(pr[1]||"").slice(0,60),
+            color:validColor(pr[2]||PROF_COLORS[i%PROF_COLORS.length]),
+            days:pdays,
+            open:validTime(pr[4],"09:00"), close:validTime(pr[5],"18:00"),
+            lunchStart:validTime(pr[6],""), lunchEnd:validTime(pr[7],"")
+          });
+        }
+      });
+    }
+    if(professionals.length===0){
+      /* link antigo, sem equipe: a profissional é o próprio salão, no horário geral */
+      professionals.push({
+        name:String(raw.s||"").slice(0,80).trim()||"Profissional",
+        specialty:"", color:PROF_COLORS[0], days:days.slice(),
+        open:validTime(raw.o,"09:00"), close:validTime(raw.c,"18:00"),
+        lunchStart:validTime(raw.ls,""), lunchEnd:validTime(raw.le,"")
+      });
+    }
+    return {
+      theme:validTheme(raw.th),
+      salon:String(raw.s||"").slice(0,80).trim() || "Agende seu horário",
+      phone:digits(raw.p),
+      days:days,
+      open:validTime(raw.o,"09:00"),
+      close:validTime(raw.c,"18:00"),
+      lunchStart:validTime(raw.ls,""),
+      lunchEnd:validTime(raw.le,""),
+      step:step,
+      services:services,
+      professionals:professionals
+    };
+  }
+  function parseHashPayload(){
+    var hash=window.location.hash||"";
+    var m=hash.match(/^#agendar=([A-Za-z0-9\-_]+)$/);
+    if(!m) return null;
+    try{
+      var data=normalizePayload(JSON.parse(b64urlDecode(m[1])));
+      return data ? {data:data} : {error:true};
+    }catch(e){ return {error:true}; }
+  }
+  var initialPayload=parseHashPayload();
+  var publicMode=!!initialPayload;
+  var previewMode=false;
+
+  /* ---------- dados ---------- */
+  function seed(){
+    var t=todayKey();
+    var services=[
+      {id:uid(),name:"Manicure",price:35,duration:45},
+      {id:uid(),name:"Pedicure",price:40,duration:50},
+      {id:uid(),name:"Mão e pé",price:65,duration:90},
+      {id:uid(),name:"Unha em gel",price:120,duration:120},
+      {id:uid(),name:"Alongamento de cílios",price:150,duration:120},
+      {id:uid(),name:"Manutenção de cílios",price:80,duration:60},
+      {id:uid(),name:"Design de sobrancelha",price:35,duration:30},
+      {id:uid(),name:"Sobrancelha com henna",price:50,duration:45}
+    ];
+    var profile=defaultProfile();
+    var ana=defaultProfessional(profile,"Ana (exemplo)","Manicure e pedicure",PROF_COLORS[0]);
+    var julia=defaultProfessional(profile,"Júlia (exemplo)","Lash designer (cílios)",PROF_COLORS[1]);
+    julia.days=[2,3,4,5,6]; julia.open="10:00"; julia.close="19:00";
+    function appt(name,service,date,time,prof){
+      return {id:uid(),name:name,phone:"",serviceId:service.id,serviceName:service.name,
+        price:service.price,duration:service.duration,date:date,time:time,
+        professionalId:prof.id,professionalName:prof.name,
+        status:"agendado",notes:"",example:true};
+    }
+    return {
+      profile:profile,
+      theme:"rosa",
+      finance:{entries:[],goal:0},
+      professionals:[ana,julia],
+      services:services,
+      appointments:[
+        appt("Maria (exemplo)",services[0],t,"14:00",ana),
+        appt("Beatriz (exemplo)",services[4],addDays(t,1),"10:00",julia)
+      ],
+      clients:[]
+    };
+  }
+  function normalizeState(data){
+    if(!data||!Array.isArray(data.services)||!Array.isArray(data.appointments)) return null;
+    var profile=Object.assign(defaultProfile(),data.profile||{});
+    var professionals=[];
+    if(Array.isArray(data.professionals)){
+      data.professionals.forEach(function(pr,i){
+        var n=normalizeProfessional(pr,profile,i);
+        if(n) professionals.push(n);
+      });
+    }
+    if(professionals.length===0){
+      /* agenda antiga, sem equipe: cria a primeira profissional e passa os horários para ela */
+      professionals.push(defaultProfessional(profile,
+        (profile.salon||"").trim()||"Profissional principal","Manicure",PROF_COLORS[0]));
+    }
+    var first=professionals[0];
+    var appointments=data.appointments.map(function(a){
+      var prof=professionals.find(function(pr){ return pr.id===a.professionalId; });
+      if(!prof){
+        prof=professionals.find(function(pr){ return pr.name===a.professionalName; })||first;
+        a.professionalId=prof.id;
+      }
+      a.professionalName=prof.name;
+      return a;
+    });
+    var finance={entries:[],goal:0};
+    if(data.finance && typeof data.finance==="object"){
+      finance.goal=Math.max(0,Number(data.finance.goal)||0);
+      if(Array.isArray(data.finance.entries)){
+        data.finance.entries.forEach(function(en){
+          if(!en||typeof en!=="object") return;
+          var amount=Math.abs(Number(en.amount)||0);
+          if(amount<=0) return;
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(String(en.date||""))) return;
+          finance.entries.push({
+            id:String(en.id||uid()),
+            type:en.type==="out"?"out":"in",
+            amount:amount,
+            category:String(en.category||"Outro").slice(0,40),
+            description:String(en.description||"").slice(0,120),
+            date:String(en.date),
+            created:Number(en.created)||0
+          });
+        });
+      }
+    }
+    return {
+      profile:profile,
+      theme:validTheme(data.theme),
+      finance:finance,
+      professionals:professionals,
+      services:data.services,
+      appointments:appointments,
+      clients:Array.isArray(data.clients)?data.clients:[]
+    };
+  }
+  var state;
+  try{
+    var raw=localStorage.getItem(KEY);
+    state=(raw?normalizeState(JSON.parse(raw)):null)||seed();
+  }catch(e){ state=seed(); }
+  function profById(id){
+    return state.professionals.find(function(pr){ return pr.id===id; })||null;
+  }
+  function activeProfessionals(){
+    return state.professionals.filter(function(pr){ return pr.active; });
+  }
+  function apptProf(a){
+    return profById(a.professionalId)||state.professionals[0]||null;
+  }
+  function save(){
+    if(publicMode && !previewMode) return; /* aparelho da cliente: não grava nada */
+    try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){}
+  }
+  save();
+
+  var selectedDay=todayKey();
+  var editingAppt=null, editingService=null, editingProf=null, conflictOk=false;
+  var dayProfFilter="all";
+
+  /* ---------- toast e confirmação ---------- */
+  var toastTimer=null;
+  function toast(msg){
+    var el=$("toast"); el.textContent=msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ el.classList.remove("show"); },2600);
+  }
+  var confirmCb=null;
+  function askConfirm(title,text,cb){
+    $("modalTitle").textContent=title;
+    $("modalText").textContent=text;
+    confirmCb=cb;
+    $("modalBg").classList.add("show");
+    $("modalNo").focus();
+  }
+  $("modalNo").addEventListener("click",function(){ $("modalBg").classList.remove("show"); confirmCb=null; });
+  $("modalYes").addEventListener("click",function(){
+    $("modalBg").classList.remove("show");
+    if(confirmCb) confirmCb();
+    confirmCb=null;
+  });
+  $("modalBg").addEventListener("click",function(e){
+    if(e.target===this){ this.classList.remove("show"); confirmCb=null; }
+  });
+
+  /* ---------- navegação ---------- */
+  function show(view){
+    var tabs=document.querySelectorAll(".tab");
+    for(var i=0;i<tabs.length;i++){
+      tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-view")===view ? "true":"false");
+    }
+    var views=document.querySelectorAll(".view");
+    for(var j=0;j<views.length;j++){
+      views[j].classList.toggle("active", views[j].id==="view-"+view);
+    }
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click",function(){ show(t.getAttribute("data-view")); });
+  });
+  document.querySelectorAll("[data-goto]").forEach(function(b){
+    b.addEventListener("click",function(){ show(b.getAttribute("data-goto")); });
+  });
+  $("fab").addEventListener("click",function(){
+    resetBooking();
+    $("bkDate").value=selectedDay;
+    show("agendar");
+    setTimeout(function(){ $("bkName").focus(); },350);
+  });
+
+  /* ---------- contas ---------- */
+  function inRange(a,from,to){ return a.date>=from && a.date<=to; }
+  function sumDone(from,to){
+    return state.appointments.reduce(function(s,a){
+      return (a.status==="feito"&&inRange(a,from,to))?s+Number(a.price||0):s;
+    },0);
+  }
+  function countDone(from,to){
+    return state.appointments.filter(function(a){
+      return a.status==="feito"&&inRange(a,from,to);
+    }).length;
+  }
+  function ranges(){
+    var t=todayKey(), mon=mondayOf(t);
+    var d=new Date();
+    var mStart=toKey(new Date(d.getFullYear(),d.getMonth(),1));
+    var mEnd=toKey(new Date(d.getFullYear(),d.getMonth()+1,0));
+    return {today:t,weekFrom:mon,weekTo:addDays(mon,6),monthFrom:mStart,monthTo:mEnd};
+  }
+  function finManual(type,from,to){
+    return state.finance.entries.reduce(function(sum,en){
+      return (en.type===type&&en.date>=from&&en.date<=to)?sum+Number(en.amount||0):sum;
+    },0);
+  }
+  function finIn(from,to){ return sumDone(from,to)+finManual("in",from,to); }
+  function finOut(from,to){ return finManual("out",from,to); }
+  function finSaldo(from,to){ return finIn(from,to)-finOut(from,to); }
+  function renderTotals(){
+    var r=ranges();
+    var periods=[
+      {from:r.today,to:r.today,hero:"gainDay",card:"gDayCard",val:"gDay",sub:"gDayCount"},
+      {from:r.weekFrom,to:r.weekTo,hero:"gainWeek",card:"gWeekCard",val:"gWeek",sub:"gWeekCount"},
+      {from:r.monthFrom,to:r.monthTo,hero:"gainMonth",card:"gMonthCard",val:"gMonth",sub:"gMonthCount"}
+    ];
+    periods.forEach(function(pd){
+      var entrou=finIn(pd.from,pd.to), saiu=finOut(pd.from,pd.to), saldo=entrou-saiu;
+      $(pd.hero).textContent=money(saldo);
+      $(pd.val).textContent=money(saldo);
+      $(pd.sub).textContent="entrou "+money(entrou)+" · saiu "+money(saiu);
+      $(pd.card).className="gain"+(saldo>0?" pos":saldo<0?" neg":"");
+    });
+    $("todayLine").textContent="Hoje é "+fmtDate(r.today)+".";
+  }
+
+  /* ---------- agenda do dia ---------- */
+  function statusBadge(a){
+    var labels={agendado:"Agendado",feito:"Feito ✓",faltou:"Faltou",cancelado:"Cancelado"};
+    return '<span class="badge '+a.status+'">'+labels[a.status]+'</span>';
+  }
+  function whatsLink(a){
+    var num=whatsNumber(a.phone);
+    if(!num) return "";
+    var first=a.name.replace(/\s*\(exemplo\)\s*/i,"").split(" ")[0];
+    var msg;
+    if(a.status==="feito"){
+      msg="Olá, "+first+"! Obrigada pela visita de hoje. Espero que tenha amado o resultado! Quando quiser agendar o retorno, é só me chamar por aqui.";
+    }else{
+      var prof=apptProf(a);
+      msg="Olá, "+first+"! Passando para lembrar do seu horário: "+a.serviceName+
+        (prof?" com "+prof.name.replace(/\s*\(exemplo\)\s*/i,""):"")+
+        " no dia "+fmtShort(a.date)+" às "+a.time+" ("+money(a.price)+"). Te espero! Se precisar remarcar, me avisa por aqui.";
+    }
+    return "https://wa.me/"+num+"?text="+encodeURIComponent(msg);
+  }
+  function apptCard(a){
+    var wa=whatsLink(a);
+    var html='<article class="card '+(a.status==="feito"?"done":a.status==="faltou"?"missed":a.status==="cancelado"?"cancelled":"")+'">';
+    html+='<div class="card-top"><div class="time-box"><strong>'+esc(a.time)+'</strong><span>até '+endTime(a.time,a.duration)+'</span></div>';
+    html+='<div class="card-main"><h3>'+esc(a.name)+
+      (a.example?'<span class="badge example">exemplo</span>':"")+statusBadge(a)+'</h3>';
+    html+='<p class="service">'+esc(a.serviceName)+'</p>';
+    var prof=apptProf(a);
+    if(prof) html+='<p class="prof-line">'+avatarHtml(prof.name,prof.color,prof.photo,true)+
+      '<span>com '+esc(prof.name)+(prof.specialty?' · '+esc(prof.specialty):"")+'</span></p>';
+    if(a.phone) html+='<p class="meta">WhatsApp: '+esc(fmtPhone(a.phone))+'</p>';
+    if(a.notes) html+='<p class="meta">'+esc(a.notes)+'</p>';
+    html+='</div><div class="price">'+money(a.price)+'</div></div>';
+    html+='<div class="actions">';
+    if(wa){
+      html+='<a class="btn whats" href="'+wa+'" target="_blank" rel="noopener">'+WA_ICON+
+        (a.status==="feito"?"Agradecer no WhatsApp":"Lembrar no WhatsApp")+'</a>';
+    }else if(a.status==="agendado"){
+      html+='<span class="meta" style="color:var(--muted);align-self:center">Sem WhatsApp cadastrado</span>';
+    }
+    if(a.status==="agendado"){
+      html+='<button type="button" class="btn done-btn" data-act="feito" data-id="'+a.id+'">✓ Feito</button>';
+      html+='<button type="button" class="btn warn-btn" data-act="faltou" data-id="'+a.id+'">Faltou</button>';
+      html+='<button type="button" class="btn danger-btn" data-act="cancelado" data-id="'+a.id+'">Cancelar</button>';
+    }else{
+      html+='<button type="button" class="btn" data-act="agendado" data-id="'+a.id+'">Desfazer</button>';
+    }
+    html+='<button type="button" class="btn" data-act="editar" data-id="'+a.id+'">Editar</button>';
+    html+='<button type="button" class="btn danger-btn" data-act="apagar" data-id="'+a.id+'">Apagar</button>';
+    html+='</div></article>';
+    return html;
+  }
+  function renderDayFilter(){
+    if(dayProfFilter!=="all" && !profById(dayProfFilter)) dayProfFilter="all";
+    var html='<button type="button" class="chip plain'+(dayProfFilter==="all"?" sel":"")+
+      '" data-prof-filter="all">Todas</button>';
+    html+=state.professionals.map(function(pr){
+      return '<button type="button" class="chip'+(dayProfFilter===pr.id?" sel":"")+
+        (pr.active?"":" inactive")+'" data-prof-filter="'+pr.id+'">'+
+        avatarHtml(pr.name,pr.color,pr.photo,true)+esc(pr.name)+'</button>';
+    }).join("");
+    $("dayProfFilter").innerHTML=html;
+  }
+  function renderDay(){
+    renderDayFilter();
+    $("dayTitle").textContent=fmtDate(selectedDay);
+    var list=state.appointments
+      .filter(function(a){
+        return a.date===selectedDay &&
+          (dayProfFilter==="all" || (apptProf(a)&&apptProf(a).id===dayProfFilter));
+      })
+      .sort(function(x,y){ return x.time<y.time?-1:1; });
+    var active=list.filter(function(a){ return a.status==="agendado"||a.status==="feito"; });
+    var previsto=active.reduce(function(s,a){ return s+Number(a.price||0); },0);
+    var ganho=list.filter(function(a){ return a.status==="feito"; })
+      .reduce(function(s,a){ return s+Number(a.price||0); },0);
+    var isToday=selectedDay===todayKey();
+    var filterProf=dayProfFilter==="all"?null:profById(dayProfFilter);
+    $("daySummary").innerHTML = list.length===0
+      ? (filterProf?"Nenhum horário de <strong>"+esc(filterProf.name)+"</strong> neste dia."
+        : isToday?"Nenhum horário marcado para <strong>hoje</strong> ainda. Que tal agendar a primeira cliente?":"Nenhum horário neste dia.")
+      : (filterProf?"<strong>"+esc(filterProf.name)+"</strong> · ":"")+
+        "<strong>"+active.length+"</strong> "+(active.length===1?"horário":"horários")+
+        " · previsto <strong>"+money(previsto)+"</strong> · já ganho <strong>"+money(ganho)+"</strong>";
+    $("dayList").innerHTML = list.length===0
+      ? '<div class="empty"><div class="big" aria-hidden="true">💅</div><h3>Dia livre por aqui</h3><p>Quando uma cliente marcar, o horário aparece nesta lista.</p>'+
+        '<button type="button" class="btn primary" id="emptyBook">Agendar cliente</button></div>'
+      : list.map(apptCard).join("");
+    var eb=$("emptyBook");
+    if(eb) eb.addEventListener("click",function(){ $("fab").click(); });
+
+    var hasExample=state.appointments.some(function(a){ return a.example; });
+    $("exampleNotice").innerHTML = hasExample
+      ? '<div class="notice"><p><strong>Horários de exemplo</strong> para você testar a agenda. Apague quando for começar a usar de verdade.</p>'+
+        '<button type="button" class="btn small gold" id="clearExamples">Apagar exemplos</button></div>'
+      : "";
+    var ce=$("clearExamples");
+    if(ce) ce.addEventListener("click",function(){
+      state.appointments=state.appointments.filter(function(a){ return !a.example; });
+      save(); renderAll(); toast("Exemplos apagados. Agenda pronta!");
+    });
+  }
+  $("dayProfFilter").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-prof-filter]");
+    if(!btn) return;
+    dayProfFilter=btn.getAttribute("data-prof-filter");
+    renderDay();
+  });
+  $("prevDay").addEventListener("click",function(){ selectedDay=addDays(selectedDay,-1); renderDay(); });
+  $("nextDay").addEventListener("click",function(){ selectedDay=addDays(selectedDay,1); renderDay(); });
+  $("goToday").addEventListener("click",function(){ selectedDay=todayKey(); renderDay(); });
+
+  $("dayList").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-act]");
+    if(!btn) return;
+    var id=btn.getAttribute("data-id"), act=btn.getAttribute("data-act");
+    var a=state.appointments.find(function(x){ return x.id===id; });
+    if(!a) return;
+    if(act==="editar"){ startEditAppt(a); return; }
+    if(act==="apagar"){
+      askConfirm("Apagar este horário?",
+        a.name+" — "+a.serviceName+" às "+a.time+". Isso não tem volta.",function(){
+          state.appointments=state.appointments.filter(function(x){ return x.id!==id; });
+          save(); renderAll(); toast("Horário apagado.");
+        });
+      return;
+    }
+    a.status=act;
+    if(act==="feito") a.example=false;
+    save(); renderAll();
+    toast(act==="feito"?"Atendimento feito! +"+money(a.price):
+          act==="faltou"?"Marcado como falta.":
+          act==="cancelado"?"Horário cancelado.":"Voltou para agendado.");
+  });
+
+  /* ---------- semana ---------- */
+  function renderWeek(){
+    var mon=mondayOf(selectedDay);
+    $("weekTitle").textContent=fmtShort(mon)+" a "+fmtShort(addDays(mon,6));
+    var html="";
+    for(var i=0;i<7;i++){
+      var day=addDays(mon,i);
+      var list=state.appointments
+        .filter(function(a){ return a.date===day; })
+        .sort(function(x,y){ return x.time<y.time?-1:1; });
+      var ganho=list.filter(function(a){ return a.status==="feito"; })
+        .reduce(function(s,a){ return s+Number(a.price||0); },0);
+      var previsto=list.filter(function(a){ return a.status==="agendado"; })
+        .reduce(function(s,a){ return s+Number(a.price||0); },0);
+      html+='<div class="week-day'+(day===todayKey()?" is-today":"")+'"><h3><span>'+fmtDate(day)+
+        (day===todayKey()?" · hoje":"")+'</span><span class="sum">'+
+        (ganho?"ganho "+money(ganho):"")+(ganho&&previsto?" · ":"")+
+        (previsto?"previsto "+money(previsto):"")+'</span></h3>';
+      if(list.length===0){
+        html+='<p style="color:var(--muted);margin:0 0 6px">Sem horários.</p>';
+      }else{
+        html+=list.map(function(a){
+          var prof=apptProf(a);
+          return '<button type="button" class="mini" data-day="'+a.date+'"><span class="t">'+esc(a.time)+'</span>'+
+            (prof?avatarHtml(prof.name,prof.color,prof.photo,true):"")+
+            '<span class="who"><strong>'+esc(a.name)+statusBadge(a)+'</strong><span>'+esc(a.serviceName)+
+            (prof?" · com "+esc(prof.name):"")+'</span></span>'+
+            '<span class="p">'+money(a.price)+'</span></button>';
+        }).join("");
+      }
+      html+='</div>';
+    }
+    $("weekList").innerHTML=html;
+  }
+  $("weekList").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-day]");
+    if(!btn) return;
+    selectedDay=btn.getAttribute("data-day");
+    renderDay(); show("hoje");
+  });
+  $("prevWeek").addEventListener("click",function(){ selectedDay=addDays(selectedDay,-7); renderWeek(); renderDay(); });
+  $("nextWeek").addEventListener("click",function(){ selectedDay=addDays(selectedDay,7); renderWeek(); renderDay(); });
+
+  /* ---------- agendar ---------- */
+  function allClients(){
+    var map={};
+    state.clients.forEach(function(c){ map[c.name.toLowerCase()]={name:c.name,phone:c.phone||""}; });
+    state.appointments.forEach(function(a){
+      var k=a.name.toLowerCase();
+      if(!map[k]) map[k]={name:a.name,phone:a.phone||""};
+      else if(a.phone) map[k].phone=a.phone;
+    });
+    return Object.keys(map).map(function(k){ return map[k]; })
+      .sort(function(x,y){ return x.name.localeCompare(y.name,"pt-BR"); });
+  }
+  function renderServiceOptions(keep){
+    var sel=$("bkService");
+    var current=keep||sel.value;
+    sel.innerHTML=state.services.map(function(s){
+      return '<option value="'+s.id+'">'+esc(s.name)+" — "+money(s.price)+" · "+s.duration+" min</option>";
+    }).join("");
+    if(current && state.services.some(function(s){ return s.id===current; })) sel.value=current;
+    updateServiceInfo();
+    $("clientNames").innerHTML=allClients().map(function(c){
+      return '<option value="'+esc(c.name)+'"></option>';
+    }).join("");
+  }
+  function renderProfessionalOptions(keep){
+    var sel=$("bkProfessional");
+    var current=keep||sel.value;
+    var list=state.professionals.filter(function(pr){
+      return pr.active || pr.id===current;
+    });
+    if(list.length===0) list=state.professionals.slice();
+    sel.innerHTML=list.map(function(pr){
+      return '<option value="'+pr.id+'">'+esc(pr.name)+
+        (pr.specialty?" — "+esc(pr.specialty):"")+(pr.active?"":" (inativa)")+'</option>';
+    }).join("");
+    if(current && list.some(function(pr){ return pr.id===current; })) sel.value=current;
+    updateProfessionalInfo();
+  }
+  function chosenProfessional(){
+    return profById($("bkProfessional").value)||activeProfessionals()[0]||state.professionals[0]||null;
+  }
+  function updateProfessionalInfo(){
+    var pr=chosenProfessional();
+    $("bkProfessionalInfo").textContent=pr
+      ? pr.name+" atende "+scheduleText(pr)+"."
+      : "Cadastre uma profissional na aba Equipe primeiro.";
+  }
+  $("bkProfessional").addEventListener("change",function(){ conflictOk=false; updateProfessionalInfo(); });
+  function chosenService(){
+    return state.services.find(function(s){ return s.id===$("bkService").value; })||state.services[0];
+  }
+  function updateServiceInfo(){
+    var s=chosenService();
+    $("bkServiceInfo").textContent=s
+      ? s.name+": "+money(s.price)+" · leva uns "+s.duration+" minutos."
+      : "Cadastre um serviço na aba Serviços primeiro.";
+  }
+  $("bkService").addEventListener("change",function(){ conflictOk=false; updateServiceInfo(); });
+  ["bkDate","bkTime"].forEach(function(id){
+    $(id).addEventListener("change",function(){ conflictOk=false; $("bkConflict").classList.remove("show"); });
+  });
+  $("bkPhone").addEventListener("input",function(){
+    var d=digits(this.value).slice(0,11);
+    this.value=fmtPhone(d.length>2?d:d);
+    if(d.length<=2) this.value=d;
+  });
+  $("bkName").addEventListener("change",function(){
+    var name=this.value.trim().toLowerCase();
+    var found=allClients().find(function(c){ return c.name.toLowerCase()===name; });
+    if(found && found.phone && !$("bkPhone").value) $("bkPhone").value=fmtPhone(found.phone);
+  });
+
+  function resetBooking(){
+    editingAppt=null; conflictOk=false;
+    $("bookingForm").reset();
+    $("bkDate").value=todayKey();
+    $("bookingTitle").textContent="Agendar cliente";
+    $("bkSubmit").textContent="Salvar horário";
+    $("bkCancelEdit").style.display="none";
+    $("bkConflict").classList.remove("show");
+    renderProfessionalOptions();
+    renderServiceOptions();
+  }
+  function startEditAppt(a){
+    editingAppt=a.id; conflictOk=false;
+    $("bkName").value=a.name;
+    $("bkPhone").value=fmtPhone(a.phone);
+    renderProfessionalOptions(apptProf(a)?apptProf(a).id:"");
+    renderServiceOptions(a.serviceId);
+    $("bkDate").value=a.date;
+    $("bkTime").value=a.time;
+    $("bkNotes").value=a.notes||"";
+    $("bookingTitle").textContent="Editar horário";
+    $("bkSubmit").textContent="Salvar mudanças";
+    $("bkCancelEdit").style.display="";
+    $("bkConflict").classList.remove("show");
+    show("agendar");
+  }
+  $("bkCancelEdit").addEventListener("click",function(){ resetBooking(); show("hoje"); });
+
+  $("bookingForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("bkName").value.trim();
+    var phone=digits($("bkPhone").value);
+    var service=chosenService();
+    var prof=chosenProfessional();
+    var date=$("bkDate").value, time=$("bkTime").value;
+    if(!name){ toast("Coloque o nome da cliente."); $("bkName").focus(); return; }
+    if(!prof){ toast("Cadastre uma profissional na aba Equipe primeiro."); show("equipe"); return; }
+    if(!service){ toast("Cadastre um serviço primeiro."); show("servicos"); return; }
+    if(!date||!time){ toast("Escolha a data e a hora."); return; }
+    if(phone && phone.length<10){ toast("Confira o WhatsApp: falta o DDD?"); $("bkPhone").focus(); return; }
+
+    var start=toMins(time), end=start+Number(service.duration);
+    var clash=state.appointments.find(function(a){
+      if(a.id===editingAppt||a.date!==date) return false;
+      if(!apptProf(a) || apptProf(a).id!==prof.id) return false; /* choque só na mesma profissional */
+      if(a.status==="cancelado"||a.status==="faltou") return false;
+      var s=toMins(a.time), en=s+Number(a.duration||0);
+      return start<en && s<end;
+    });
+    if(clash && !conflictOk){
+      conflictOk=true;
+      var box=$("bkConflict");
+      box.textContent="Atenção: "+prof.name+" já tem "+clash.name+" nesse horário ("+clash.serviceName+
+        " às "+clash.time+"). Se for de propósito, toque em salvar de novo.";
+      box.classList.add("show");
+      $("bkSubmit").textContent="Salvar mesmo assim";
+      return;
+    }
+
+    if(editingAppt){
+      var a=state.appointments.find(function(x){ return x.id===editingAppt; });
+      if(a){
+        a.name=name; a.phone=phone; a.serviceId=service.id; a.serviceName=service.name;
+        a.professionalId=prof.id; a.professionalName=prof.name;
+        a.price=service.price; a.duration=service.duration;
+        a.date=date; a.time=time; a.notes=$("bkNotes").value.trim(); a.example=false;
+      }
+      toast("Horário atualizado!");
+    }else{
+      state.appointments.push({
+        id:uid(),name:name,phone:phone,serviceId:service.id,serviceName:service.name,
+        professionalId:prof.id,professionalName:prof.name,
+        price:service.price,duration:service.duration,date:date,time:time,
+        status:"agendado",notes:$("bkNotes").value.trim(),example:false
+      });
+      toast("Horário salvo para "+name.split(" ")[0]+"!");
+    }
+    var exists=state.clients.some(function(c){ return c.name.toLowerCase()===name.toLowerCase(); });
+    if(!exists) state.clients.push({id:uid(),name:name,phone:phone});
+    else if(phone){
+      state.clients.forEach(function(c){
+        if(c.name.toLowerCase()===name.toLowerCase()) c.phone=phone;
+      });
+    }
+    selectedDay=date;
+    dayProfFilter="all";
+    save(); resetBooking(); renderAll(); show("hoje");
+  });
+
+
+  /* ---------- equipe (profissionais) ---------- */
+  var profColor=PROF_COLORS[0], profPhotoData="";
+  function renderProfColors(){
+    $("prColors").innerHTML=PROF_COLORS.map(function(c){
+      return '<button type="button" class="swatch'+(c===profColor?" sel":"")+
+        '" data-color="'+c+'" style="background:'+c+'" aria-label="Cor '+c+'" aria-pressed="'+(c===profColor)+'"></button>';
+    }).join("");
+    updateProfPhotoPreview();
+  }
+  function updateProfPhotoPreview(){
+    var el=$("prPhotoPreview");
+    el.style.background=profColor;
+    if(profPhotoData){
+      el.innerHTML='<img src="'+esc(profPhotoData)+'" alt="">';
+    }else{
+      el.textContent=initialOf($("prName").value);
+    }
+    $("prPhotoRemove").style.display=profPhotoData?"":"none";
+  }
+  $("prColors").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-color]");
+    if(!btn) return;
+    profColor=btn.getAttribute("data-color");
+    renderProfColors();
+  });
+  $("prName").addEventListener("input",updateProfPhotoPreview);
+  $("prPhotoBtn").addEventListener("click",function(){ $("prPhotoFile").click(); });
+  $("prPhotoRemove").addEventListener("click",function(){
+    profPhotoData=""; updateProfPhotoPreview();
+  });
+  $("prPhotoFile").addEventListener("change",function(){
+    var file=this.files&&this.files[0];
+    this.value="";
+    if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var size=320;
+        var scale=Math.min(1,size/Math.max(img.width,img.height));
+        var canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(img.width*scale));
+        canvas.height=Math.max(1,Math.round(img.height*scale));
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+        profPhotoData=canvas.toDataURL("image/jpeg",0.82);
+        updateProfPhotoPreview();
+        toast("Foto colocada!");
+      };
+      img.onerror=function(){ toast("Não consegui abrir essa foto."); };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  function setProfDays(days){
+    document.querySelectorAll("#prDays .day-toggle").forEach(function(b){
+      var on=days.indexOf(Number(b.getAttribute("data-day")))>=0;
+      b.classList.toggle("on",on);
+      b.setAttribute("aria-pressed",on?"true":"false");
+    });
+  }
+  $("prDays").addEventListener("click",function(e){
+    var btn=e.target.closest(".day-toggle");
+    if(!btn) return;
+    var on=!btn.classList.contains("on");
+    btn.classList.toggle("on",on);
+    btn.setAttribute("aria-pressed",on?"true":"false");
+  });
+  function resetProfForm(){
+    editingProf=null; profPhotoData="";
+    profColor=PROF_COLORS[state.professionals.length%PROF_COLORS.length];
+    $("profForm").reset();
+    var base=defaultProfessional(state.profile);
+    setProfDays(base.days);
+    $("prOpen").value=base.open; $("prClose").value=base.close;
+    $("prLunchStart").value=base.lunchStart; $("prLunchEnd").value=base.lunchEnd;
+    $("prActive").value="1";
+    $("profFormTitle").textContent="Nova profissional";
+    $("prSubmit").textContent="Adicionar profissional";
+    $("prCancelEdit").style.display="none";
+    renderProfColors();
+  }
+  $("prCancelEdit").addEventListener("click",resetProfForm);
+  $("profForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("prName").value.trim();
+    var specialty=$("prSpecialty").value.trim();
+    var days=[];
+    document.querySelectorAll("#prDays .day-toggle.on").forEach(function(b){
+      days.push(Number(b.getAttribute("data-day")));
+    });
+    var open=$("prOpen").value||"09:00", close=$("prClose").value||"18:00";
+    if(!name){ toast("Coloque o nome da profissional."); $("prName").focus(); return; }
+    if(!specialty){ toast("Coloque a especialidade dela (manicure, lash…)."); $("prSpecialty").focus(); return; }
+    if(days.length===0){ toast("Marque pelo menos um dia que ela atende."); return; }
+    if(toMins(close)<=toMins(open)){ toast("O horário de término precisa ser depois do de começo."); return; }
+    var data={
+      name:name, specialty:specialty, color:profColor, photo:profPhotoData,
+      active:$("prActive").value==="1", days:days, open:open, close:close,
+      lunchStart:$("prLunchStart").value||"", lunchEnd:$("prLunchEnd").value||""
+    };
+    if(editingProf){
+      var pr=profById(editingProf);
+      if(pr){
+        Object.assign(pr,data);
+        state.appointments.forEach(function(a){
+          if(a.professionalId===pr.id) a.professionalName=pr.name;
+        });
+      }
+      toast("Profissional atualizada!");
+    }else{
+      data.id=uid();
+      state.professionals.push(data);
+      toast(name.split(" ")[0]+" entrou para a equipe!");
+    }
+    save(); resetProfForm(); renderAll();
+  });
+  function renderProfessionals(){
+    var r=ranges();
+    $("profList").innerHTML=state.professionals.map(function(pr){
+      var hers=state.appointments.filter(function(a){
+        return apptProf(a)&&apptProf(a).id===pr.id;
+      });
+      var upcoming=hers.filter(function(a){
+        return a.status==="agendado"&&a.date>=r.today;
+      }).length;
+      var monthGain=hers.filter(function(a){
+        return a.status==="feito"&&inRange(a,r.monthFrom,r.monthTo);
+      }).reduce(function(sum,a){ return sum+Number(a.price||0); },0);
+      return '<article class="card'+(pr.active?"":" cancelled")+'">'+
+        '<div class="prof-head">'+avatarHtml(pr.name,pr.color,pr.photo)+
+        '<div class="card-main"><h3>'+esc(pr.name)+
+        '<span class="badge '+(pr.active?"ativa":"inativa")+'">'+(pr.active?"Ativa":"Inativa")+'</span></h3>'+
+        '<p class="service">'+esc(pr.specialty)+'</p>'+
+        '<p class="meta">'+esc(scheduleText(pr))+'</p>'+
+        '<p class="meta">'+upcoming+(upcoming===1?" horário marcado":" horários marcados")+
+        ' · ganhou '+money(monthGain)+' no mês</p></div></div>'+
+        '<div class="actions">'+
+        '<button type="button" class="btn small" data-pr="editar" data-id="'+pr.id+'">Editar</button>'+
+        (pr.active?'<button type="button" class="btn small primary" data-pr="agendar" data-id="'+pr.id+'">Agendar com ela</button>':"")+
+        '<button type="button" class="btn small" data-pr="alternar" data-id="'+pr.id+'">'+
+          (pr.active?"Desativar":"Ativar")+'</button>'+
+        '<button type="button" class="btn small danger-btn" data-pr="apagar" data-id="'+pr.id+'">Apagar</button>'+
+        '</div></article>';
+    }).join("");
+  }
+  $("profList").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-pr]");
+    if(!btn) return;
+    var id=btn.getAttribute("data-id"), act=btn.getAttribute("data-pr");
+    var pr=profById(id);
+    if(!pr) return;
+    if(act==="editar"){
+      editingProf=id; profColor=pr.color; profPhotoData=pr.photo||"";
+      $("prName").value=pr.name;
+      $("prSpecialty").value=pr.specialty;
+      setProfDays(pr.days);
+      $("prOpen").value=pr.open; $("prClose").value=pr.close;
+      $("prLunchStart").value=pr.lunchStart||""; $("prLunchEnd").value=pr.lunchEnd||"";
+      $("prActive").value=pr.active?"1":"0";
+      $("profFormTitle").textContent="Editar profissional";
+      $("prSubmit").textContent="Salvar mudanças";
+      $("prCancelEdit").style.display="";
+      renderProfColors();
+      window.scrollTo({top:0,behavior:"smooth"});
+      $("prName").focus();
+    }else if(act==="agendar"){
+      resetBooking();
+      renderProfessionalOptions(id);
+      $("bkDate").value=selectedDay;
+      show("agendar");
+      setTimeout(function(){ $("bkName").focus(); },350);
+    }else if(act==="alternar"){
+      pr.active=!pr.active;
+      save(); renderAll();
+      toast(pr.active?pr.name+" está ativa de novo.":
+        pr.name+" desativada. Ela some do link da cliente.");
+    }else if(act==="apagar"){
+      if(state.professionals.length<=1){
+        toast("A agenda precisa de pelo menos uma profissional.");
+        return;
+      }
+      var other=state.professionals.find(function(x){ return x.id!==id; });
+      askConfirm("Apagar "+pr.name+" da equipe?",
+        "Os horários dela passam para "+other.name+". Se ela só está de folga, prefira Desativar.",function(){
+          state.appointments.forEach(function(a){
+            if(a.professionalId===id){
+              a.professionalId=other.id; a.professionalName=other.name;
+            }
+          });
+          state.professionals=state.professionals.filter(function(x){ return x.id!==id; });
+          if(dayProfFilter===id) dayProfFilter="all";
+          if(editingProf===id) resetProfForm();
+          save(); renderAll(); toast("Profissional apagada.");
+        });
+    }
+  });
+
+  /* ganhos por profissional */
+  function renderProfGains(){
+    var r=ranges();
+    function gainFor(id,from,to){
+      return state.appointments.filter(function(a){
+        return a.status==="feito"&&inRange(a,from,to)&&apptProf(a)&&apptProf(a).id===id;
+      }).reduce(function(sum,a){ return sum+Number(a.price||0); },0);
+    }
+    function countFor(id,from,to){
+      return state.appointments.filter(function(a){
+        return a.status==="feito"&&inRange(a,from,to)&&apptProf(a)&&apptProf(a).id===id;
+      }).length;
+    }
+    var rows=state.professionals.map(function(pr){
+      return {pr:pr,day:gainFor(pr.id,r.today,r.today),
+        week:gainFor(pr.id,r.weekFrom,r.weekTo),
+        month:gainFor(pr.id,r.monthFrom,r.monthTo),
+        count:countFor(pr.id,r.monthFrom,r.monthTo)};
+    }).sort(function(x,y){ return y.month-x.month; });
+    var html=rows.map(function(row){
+      return '<div class="prof-gain-row">'+avatarHtml(row.pr.name,row.pr.color,row.pr.photo)+
+        '<div class="who"><strong>'+esc(row.pr.name)+(row.pr.active?"":" (inativa)")+'</strong>'+
+        '<span>'+esc(row.pr.specialty)+' · '+row.count+
+        (row.count===1?" atendimento no mês":" atendimentos no mês")+'</span></div>'+
+        '<div class="prof-gain-nums">'+
+        '<span><small>Hoje</small><strong>'+money(row.day)+'</strong></span>'+
+        '<span><small>Semana</small><strong>'+money(row.week)+'</strong></span>'+
+        '<span><small>Mês</small><strong>'+money(row.month)+'</strong></span>'+
+        '</div></div>';
+    }).join("");
+    html+='<div class="prof-gain-row total-row"><div class="who"><strong>Total da equipe</strong>'+
+      '<span>todas as profissionais juntas</span></div>'+
+      '<div class="prof-gain-nums">'+
+      '<span><small>Hoje</small><strong>'+money(sumDone(r.today,r.today))+'</strong></span>'+
+      '<span><small>Semana</small><strong>'+money(sumDone(r.weekFrom,r.weekTo))+'</strong></span>'+
+      '<span><small>Mês</small><strong>'+money(sumDone(r.monthFrom,r.monthTo))+'</strong></span>'+
+      '</div></div>';
+    $("profGains").innerHTML=html;
+  }
+
+  /* ---------- serviços ---------- */
+  function renderServices(){
+    $("serviceList").innerHTML = state.services.length===0
+      ? '<div class="empty"><div class="big" aria-hidden="true">✂️</div><h3>Nenhum serviço ainda</h3><p>Cadastre o primeiro no formulário acima.</p></div>'
+      : state.services.map(function(s){
+          return '<article class="card"><div class="card-top"><div class="card-main">'+
+            '<h3>'+esc(s.name)+'</h3><p class="meta">Dura uns '+s.duration+' minutos</p></div>'+
+            '<div class="price">'+money(s.price)+'</div></div>'+
+            '<div class="actions"><button type="button" class="btn small" data-sv="editar" data-id="'+s.id+'">Editar</button>'+
+            '<button type="button" class="btn small danger-btn" data-sv="apagar" data-id="'+s.id+'">Apagar</button>'+
+            '<button type="button" class="btn small primary" data-sv="agendar" data-id="'+s.id+'">Agendar</button></div></article>';
+        }).join("");
+  }
+  function resetServiceForm(){
+    editingService=null;
+    $("serviceForm").reset();
+    $("serviceFormTitle").textContent="Novo serviço";
+    $("svSubmit").textContent="Adicionar serviço";
+    $("svCancelEdit").style.display="none";
+  }
+  $("svCancelEdit").addEventListener("click",resetServiceForm);
+  $("serviceForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("svName").value.trim();
+    var price=parseFloat(String($("svPrice").value).replace(",","."));
+    var duration=parseInt($("svDuration").value,10);
+    if(!name){ toast("Coloque o nome do serviço."); $("svName").focus(); return; }
+    if(isNaN(price)||price<0){ toast("Coloque o preço do serviço."); $("svPrice").focus(); return; }
+    if(isNaN(duration)||duration<5){ toast("Coloque a duração em minutos."); $("svDuration").focus(); return; }
+    if(editingService){
+      var s=state.services.find(function(x){ return x.id===editingService; });
+      if(s){ s.name=name; s.price=price; s.duration=duration; }
+      toast("Serviço atualizado!");
+    }else{
+      state.services.push({id:uid(),name:name,price:price,duration:duration});
+      toast("Serviço adicionado!");
+    }
+    save(); resetServiceForm(); renderAll();
+  });
+  $("serviceList").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-sv]");
+    if(!btn) return;
+    var id=btn.getAttribute("data-id"), act=btn.getAttribute("data-sv");
+    var s=state.services.find(function(x){ return x.id===id; });
+    if(!s) return;
+    if(act==="editar"){
+      editingService=id;
+      $("svName").value=s.name; $("svPrice").value=s.price; $("svDuration").value=s.duration;
+      $("serviceFormTitle").textContent="Editar serviço";
+      $("svSubmit").textContent="Salvar mudanças";
+      $("svCancelEdit").style.display="";
+      window.scrollTo({top:0,behavior:"smooth"});
+      $("svName").focus();
+    }else if(act==="agendar"){
+      resetBooking();
+      $("bkService").value=id; updateServiceInfo();
+      $("bkDate").value=selectedDay;
+      show("agendar");
+      setTimeout(function(){ $("bkName").focus(); },350);
+    }else if(act==="apagar"){
+      askConfirm("Apagar este serviço?",
+        s.name+" sai da lista. Os horários já marcados continuam na agenda.",function(){
+          state.services=state.services.filter(function(x){ return x.id!==id; });
+          save(); resetServiceForm(); renderAll(); toast("Serviço apagado.");
+        });
+    }
+  });
+
+  /* ---------- clientes ---------- */
+  function renderClients(){
+    var q=($("clientSearch").value||"").trim().toLowerCase();
+    var clients=allClients().filter(function(c){
+      return !q || c.name.toLowerCase().indexOf(q)>=0;
+    });
+    if(clients.length===0){
+      $("clientList").innerHTML='<div class="empty"><div class="big" aria-hidden="true">🌸</div>'+
+        '<h3>'+(q?"Ninguém com esse nome":"Nenhuma cliente ainda")+'</h3>'+
+        '<p>'+(q?"Confira a escrita ou agende uma cliente nova.":"Quando você agendar a primeira cliente, ela aparece aqui.")+'</p></div>';
+      return;
+    }
+    $("clientList").innerHTML=clients.map(function(c){
+      var hers=state.appointments.filter(function(a){
+        return a.name.toLowerCase()===c.name.toLowerCase();
+      });
+      var done=hers.filter(function(a){ return a.status==="feito"; });
+      var spent=done.reduce(function(s,a){ return s+Number(a.price||0); },0);
+      var next=hers.filter(function(a){
+          return a.status==="agendado" && (a.date>todayKey() || a.date===todayKey());
+        }).sort(function(x,y){ return (x.date+x.time)<(y.date+y.time)?-1:1; })[0];
+      var num=whatsNumber(c.phone);
+      var wa=num?("https://wa.me/"+num+"?text="+encodeURIComponent(
+        "Olá, "+c.name.split(" ")[0]+"! Tudo bem? Passando para saber se quer agendar seu próximo horário.")):"";
+      return '<article class="card"><div class="card-top"><div class="card-main"><h3>'+esc(c.name)+'</h3>'+
+        '<p class="meta">'+(c.phone?esc(fmtPhone(c.phone)):"Sem WhatsApp cadastrado")+'</p>'+
+        '<p class="meta">'+done.length+(done.length===1?" visita feita":" visitas feitas")+
+        (spent?" · já gastou "+money(spent):"")+'</p>'+
+        (next?'<p class="meta"><strong>Próximo:</strong> '+fmtShort(next.date)+' às '+esc(next.time)+' — '+esc(next.serviceName)+
+          (apptProf(next)?' com '+esc(apptProf(next).name):"")+'</p>':"")+
+        '</div></div><div class="actions">'+
+        (wa?'<a class="btn whats" href="'+wa+'" target="_blank" rel="noopener">'+WA_ICON+'Chamar no WhatsApp</a>':"")+
+        '<button type="button" class="btn primary" data-client="'+esc(c.name)+'" data-phone="'+esc(c.phone||"")+'">Agendar</button>'+
+        '</div></article>';
+    }).join("");
+  }
+  $("clientSearch").addEventListener("input",renderClients);
+  $("clientList").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-client]");
+    if(!btn) return;
+    resetBooking();
+    $("bkName").value=btn.getAttribute("data-client");
+    $("bkPhone").value=fmtPhone(btn.getAttribute("data-phone"));
+    $("bkDate").value=selectedDay;
+    show("agendar");
+  });
+
+  /* ---------- ganhos ---------- */
+  function renderGains(){
+    var r=ranges();
+    var monthAppts=state.appointments.filter(function(a){ return inRange(a,r.monthFrom,r.monthTo); });
+    var feitos=monthAppts.filter(function(a){ return a.status==="feito"; });
+    var faltas=monthAppts.filter(function(a){ return a.status==="faltou"; }).length;
+    var cancelados=monthAppts.filter(function(a){ return a.status==="cancelado"; }).length;
+    var previstos=state.appointments.filter(function(a){
+      return a.status==="agendado" && a.date>=r.today;
+    });
+    var previstoTotal=previstos.reduce(function(s,a){ return s+Number(a.price||0); },0);
+    var ticket=feitos.length?sumDone(r.monthFrom,r.monthTo)/feitos.length:0;
+    $("monthStats").innerHTML=
+      '<div class="stat-line"><span>Atendimentos feitos</span><strong>'+feitos.length+'</strong></div>'+
+      '<div class="stat-line"><span>Valor médio por atendimento</span><strong>'+money(ticket)+'</strong></div>'+
+      '<div class="stat-line"><span>Faltas no mês</span><strong>'+faltas+'</strong></div>'+
+      '<div class="stat-line"><span>Cancelamentos no mês</span><strong>'+cancelados+'</strong></div>'+
+      '<div class="stat-line"><span>Já marcado daqui pra frente</span><strong>'+money(previstoTotal)+
+        ' ('+previstos.length+(previstos.length===1?" horário":" horários")+')</strong></div>';
+
+    var byService={};
+    feitos.forEach(function(a){
+      if(!byService[a.serviceName]) byService[a.serviceName]={total:0,count:0};
+      byService[a.serviceName].total+=Number(a.price||0);
+      byService[a.serviceName].count++;
+    });
+    var rows=Object.keys(byService).map(function(k){
+      return {name:k,total:byService[k].total,count:byService[k].count};
+    }).sort(function(x,y){ return y.total-x.total; });
+    if(rows.length===0){
+      $("serviceBars").innerHTML='<p style="color:var(--muted)">Marque atendimentos como <strong>feito</strong> e aqui aparece qual serviço mais rende.</p>';
+    }else{
+      var max=rows[0].total||1;
+      $("serviceBars").innerHTML=rows.map(function(row){
+        return '<div class="bar-row"><div class="bar-label"><span>'+esc(row.name)+
+          ' <span style="color:var(--muted);font-weight:400">('+row.count+'x)</span></span>'+
+          '<span>'+money(row.total)+'</span></div>'+
+          '<div class="bar-track"><div class="bar-fill" style="width:'+Math.max(4,Math.round(row.total/max*100))+'%"></div></div></div>';
+      }).join("");
+    }
+  }
+
+  /* ---------- caixa / financeiro ---------- */
+  var FIN_CATS={
+    "in":["Produto vendido","Sinal / adiantamento","Outro serviço","Outro"],
+    "out":["Material","Aluguel","Transporte","Contas","Outro"]
+  };
+  var finType="in", finCat="", editingFin=null, finFilter="mes";
+  function renderFinCats(){
+    if(FIN_CATS[finType].indexOf(finCat)<0) finCat=FIN_CATS[finType][0];
+    $("finCats").innerHTML=FIN_CATS[finType].map(function(c){
+      return '<button type="button" class="cat-chip'+(c===finCat?" sel":"")+
+        '" data-fin-cat="'+esc(c)+'" aria-pressed="'+(c===finCat)+'">'+esc(c)+'</button>';
+    }).join("");
+  }
+  $("finCats").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-fin-cat]");
+    if(!btn) return;
+    finCat=btn.getAttribute("data-fin-cat");
+    renderFinCats();
+  });
+  function openFinForm(type,entry){
+    finType=type;
+    editingFin=entry?entry.id:null;
+    finCat=entry?entry.category:FIN_CATS[type][0];
+    $("finFormTitle").textContent=entry
+      ? (type==="in"?"Editar entrada":"Editar saída")
+      : (type==="in"?"Entrou dinheiro":"Saiu dinheiro");
+    $("finAmount").value=entry?entry.amount:"";
+    $("finDesc").value=entry?entry.description:"";
+    $("finDate").value=entry?entry.date:todayKey();
+    $("finSubmit").textContent=entry?"Salvar mudanças":"Salvar no caixa";
+    renderFinCats();
+    $("finForm").classList.add("show");
+    $("finForm").scrollIntoView({behavior:"smooth",block:"center"});
+    setTimeout(function(){ $("finAmount").focus(); },350);
+  }
+  function closeFinForm(){
+    editingFin=null;
+    $("finForm").classList.remove("show");
+    $("finForm").reset();
+  }
+  $("finInBtn").addEventListener("click",function(){ openFinForm("in"); });
+  $("finOutBtn").addEventListener("click",function(){ openFinForm("out"); });
+  $("finCancel").addEventListener("click",closeFinForm);
+  $("finForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var amount=parseFloat(String($("finAmount").value).replace(",","."));
+    var date=$("finDate").value;
+    if(isNaN(amount)||amount<=0){ toast("Coloque quanto foi."); $("finAmount").focus(); return; }
+    if(!date){ toast("Escolha a data."); return; }
+    var data={type:finType,amount:amount,category:finCat,
+      description:$("finDesc").value.trim(),date:date};
+    if(editingFin){
+      var en=state.finance.entries.find(function(x){ return x.id===editingFin; });
+      if(en) Object.assign(en,data);
+      toast("Movimento atualizado!");
+    }else{
+      data.id=uid(); data.created=Date.now();
+      state.finance.entries.push(data);
+      toast(finType==="in"?"Entrou "+money(amount)+" no caixa!":"Saiu "+money(amount)+" do caixa.");
+    }
+    save(); closeFinForm(); renderAll();
+  });
+  $("finGoalSave").addEventListener("click",function(){
+    var goal=parseFloat(String($("finGoal").value).replace(",","."));
+    if(isNaN(goal)||goal<=0){ toast("Coloque o valor da meta, ex.: 3000."); $("finGoal").focus(); return; }
+    state.finance.goal=goal;
+    save(); renderAll();
+    toast("Meta do mês salva: "+money(goal));
+  });
+  $("finGoalClear").addEventListener("click",function(){
+    state.finance.goal=0; $("finGoal").value="";
+    save(); renderAll(); toast("Meta apagada.");
+  });
+  $("finFilter").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-fin-filter]");
+    if(!btn) return;
+    finFilter=btn.getAttribute("data-fin-filter");
+    renderFinance();
+  });
+  function renderFinance(){
+    var r=ranges();
+    /* meta */
+    var goal=Number(state.finance.goal)||0;
+    var entrouMes=finIn(r.monthFrom,r.monthTo);
+    if(document.activeElement!==$("finGoal")){
+      $("finGoal").value=goal?goal:"";
+    }
+    if(goal>0){
+      var pct=Math.min(100,Math.round(entrouMes/goal*100));
+      $("finGoalBox").innerHTML=
+        '<div class="meta-track"><div class="meta-fill" style="width:'+pct+'%"></div></div>'+
+        '<p style="margin:0;font-weight:700">'+(entrouMes>=goal
+          ? "Meta batida! Entrou "+money(entrouMes)+" de "+money(goal)+". Parabéns! 🎉"
+          : "Já entrou "+money(entrouMes)+" de "+money(goal)+" ("+pct+"%). Faltam "+money(goal-entrouMes)+".")+'</p>';
+    }else{
+      $("finGoalBox").innerHTML='<p style="color:var(--muted);margin:8px 0 0">Sem meta por enquanto. Neste mês já entrou <strong>'+money(entrouMes)+'</strong>.</p>';
+    }
+    /* gráfico: últimos 6 meses */
+    var now=new Date(), cols=[], max=1;
+    for(var i=5;i>=0;i--){
+      var d=new Date(now.getFullYear(),now.getMonth()-i,1);
+      var from=toKey(d), to=toKey(new Date(d.getFullYear(),d.getMonth()+1,0));
+      var col={label:d.toLocaleDateString("pt-BR",{month:"short"}).replace(".",""),
+        entrou:finIn(from,to), saiu:finOut(from,to)};
+      col.saldo=col.entrou-col.saiu;
+      max=Math.max(max,col.entrou,col.saiu);
+      cols.push(col);
+    }
+    $("finChart").innerHTML=cols.map(function(col){
+      return '<div class="fin-col"><div class="fin-bars">'+
+        '<div class="fin-bar in" style="height:'+Math.max(3,Math.round(col.entrou/max*100))+'%" title="Entrou '+money(col.entrou)+'"></div>'+
+        '<div class="fin-bar out" style="height:'+Math.max(3,Math.round(col.saiu/max*100))+'%" title="Saiu '+money(col.saiu)+'"></div>'+
+        '</div><span class="m">'+esc(col.label)+'</span>'+
+        '<span class="v">'+money(col.saldo)+'</span></div>';
+    }).join("");
+    /* saídas do mês por categoria */
+    var byCat={};
+    state.finance.entries.forEach(function(en){
+      if(en.type==="out"&&en.date>=r.monthFrom&&en.date<=r.monthTo){
+        byCat[en.category]=(byCat[en.category]||0)+Number(en.amount||0);
+      }
+    });
+    var catRows=Object.keys(byCat).map(function(k){ return {name:k,total:byCat[k]}; })
+      .sort(function(x,y){ return y.total-x.total; });
+    $("finCatBars").innerHTML=catRows.length===0
+      ? '<p style="color:var(--muted)">Nenhuma saída anotada neste mês. Quando pagar material, aluguel ou transporte, toque em <strong>− Saiu</strong>.</p>'
+      : catRows.map(function(row){
+          return '<div class="bar-row"><div class="bar-label"><span>'+esc(row.name)+'</span>'+
+            '<span>'+money(row.total)+'</span></div>'+
+            '<div class="bar-track"><div class="bar-fill" style="width:'+
+            Math.max(4,Math.round(row.total/catRows[0].total*100))+
+            '%;background:linear-gradient(90deg,#e5736f,#b3261e)"></div></div></div>';
+        }).join("");
+    /* movimentos */
+    document.querySelectorAll("#finFilter [data-fin-filter]").forEach(function(b){
+      b.classList.toggle("sel",b.getAttribute("data-fin-filter")===finFilter);
+    });
+    var from="0000-01-01", to="9999-12-31";
+    if(finFilter==="hoje"){ from=r.today; to=r.today; }
+    else if(finFilter==="semana"){ from=r.weekFrom; to=r.weekTo; }
+    else if(finFilter==="mes"){ from=r.monthFrom; to=r.monthTo; }
+    var movs=[];
+    state.appointments.forEach(function(a){
+      if(a.status==="feito"&&a.date>=from&&a.date<=to){
+        movs.push({auto:true,type:"in",amount:Number(a.price||0),date:a.date,
+          title:a.serviceName+" — "+a.name,
+          sub:"Atendimento feito"+(apptProf(a)?" com "+apptProf(a).name:""),
+          apptDate:a.date,sort:a.date+" "+a.time});
+      }
+    });
+    state.finance.entries.forEach(function(en){
+      if(en.date>=from&&en.date<=to){
+        movs.push({auto:false,id:en.id,type:en.type,amount:Number(en.amount||0),date:en.date,
+          title:en.description||en.category,sub:en.category,
+          sort:en.date+" "+String(en.created||0)});
+      }
+    });
+    movs.sort(function(x,y){ return x.sort<y.sort?1:-1; });
+    var totalIn=movs.filter(function(m){ return m.type==="in"; })
+      .reduce(function(sum,m){ return sum+m.amount; },0);
+    var totalOut=movs.filter(function(m){ return m.type==="out"; })
+      .reduce(function(sum,m){ return sum+m.amount; },0);
+    var head='<div class="stat-line"><span>Entrou <strong style="color:var(--green)">'+money(totalIn)+
+      '</strong> · Saiu <strong style="color:var(--red)">'+money(totalOut)+'</strong></span>'+
+      '<strong>Saldo '+money(totalIn-totalOut)+'</strong></div>';
+    $("finList").innerHTML=head+(movs.length===0
+      ? '<p style="color:var(--muted);margin:12px 0 0">Nada por aqui neste período. Atendimento feito entra sozinho; o resto você anota nos botões <strong>+ Entrou</strong> e <strong>− Saiu</strong>.</p>'
+      : movs.slice(0,60).map(function(m){
+          var html='<div class="mov"><span class="sign '+m.type+'" aria-hidden="true">'+
+            (m.type==="in"?"+":"−")+'</span>'+
+            '<div class="who"><strong>'+esc(m.title)+
+            (m.auto?'<span class="badge auto">automático</span>':"")+'</strong>'+
+            '<span>'+esc(m.sub)+' · '+fmtShort(m.date)+'</span></div>'+
+            '<span class="val '+m.type+'">'+(m.type==="in"?"+ ":"− ")+money(m.amount)+'</span>';
+          if(m.auto){
+            html+='<button type="button" class="btn small" data-fin-day="'+m.apptDate+'">Ver dia</button>';
+          }else{
+            html+='<button type="button" class="btn small" data-fin-edit="'+m.id+'">Editar</button>'+
+              '<button type="button" class="btn small danger-btn" data-fin-del="'+m.id+'">Apagar</button>';
+          }
+          return html+'</div>';
+        }).join("")+
+        (movs.length>60?'<p style="color:var(--muted)">Mostrando os 60 movimentos mais recentes deste período.</p>':""));
+  }
+  $("finList").addEventListener("click",function(e){
+    var dayBtn=e.target.closest("[data-fin-day]");
+    if(dayBtn){
+      selectedDay=dayBtn.getAttribute("data-fin-day");
+      renderDay(); show("hoje");
+      return;
+    }
+    var editBtn=e.target.closest("[data-fin-edit]");
+    if(editBtn){
+      var en=state.finance.entries.find(function(x){ return x.id===editBtn.getAttribute("data-fin-edit"); });
+      if(en) openFinForm(en.type,en);
+      return;
+    }
+    var delBtn=e.target.closest("[data-fin-del]");
+    if(delBtn){
+      var id=delBtn.getAttribute("data-fin-del");
+      var entry=state.finance.entries.find(function(x){ return x.id===id; });
+      if(!entry) return;
+      askConfirm("Apagar este movimento?",
+        (entry.type==="in"?"Entrou ":"Saiu ")+money(entry.amount)+" — "+(entry.description||entry.category)+". Isso não tem volta.",
+        function(){
+          state.finance.entries=state.finance.entries.filter(function(x){ return x.id!==id; });
+          save(); renderAll(); toast("Movimento apagado.");
+        });
+    }
+  });
+
+  /* ---------- cor do aplicativo: escolha ---------- */
+  function renderThemePick(){
+    $("themePick").innerHTML=Object.keys(THEMES).map(function(id){
+      var t=THEMES[id];
+      return '<button type="button" class="theme-btn'+(state.theme===id?" sel":"")+
+        '" data-theme="'+id+'" aria-pressed="'+(state.theme===id)+'">'+
+        '<span class="dot" style="background:'+t.dot+'"></span>'+esc(t.label)+'</button>';
+    }).join("");
+  }
+  $("themePick").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-theme]");
+    if(!btn) return;
+    state.theme=validTheme(btn.getAttribute("data-theme"));
+    applyTheme(state.theme);
+    save(); renderThemePick(); renderLink();
+    toast("Cor do aplicativo: "+THEMES[state.theme].label+". Vale também no link da cliente!");
+  });
+
+  /* ---------- cópia de segurança ---------- */
+  $("exportBtn").addEventListener("click",function(){
+    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download="agenda-da-manicure-copia.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },2000);
+    toast("Cópia baixada. Guarde esse arquivo!");
+  });
+  $("importBtn").addEventListener("click",function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change",function(){
+    var file=this.files&&this.files[0];
+    this.value="";
+    if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var data=JSON.parse(reader.result);
+        if(!data||!Array.isArray(data.services)||!Array.isArray(data.appointments)){
+          toast("Esse arquivo não é uma cópia da agenda.");
+          return;
+        }
+        askConfirm("Restaurar esta cópia?",
+          "A agenda atual deste aparelho será trocada pela cópia do arquivo.",function(){
+            state=normalizeState(data)||state;
+            applyTheme(state.theme);
+            dayProfFilter="all";
+            save(); resetBooking(); resetServiceForm(); resetProfForm(); initProfileInputs(); renderAll();
+            toast("Cópia restaurada!");
+          });
+      }catch(e){ toast("Não consegui ler esse arquivo."); }
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- meu link: dados da manicure ---------- */
+  var currentLink="", currentMissing=[];
+  function profileFromInputs(){
+    var days=[];
+    document.querySelectorAll("#pfDays .day-toggle.on").forEach(function(b){
+      days.push(Number(b.getAttribute("data-day")));
+    });
+    return {
+      salon:$("pfSalon").value.trim(),
+      phone:digits($("pfPhone").value),
+      days:days,
+      open:$("pfOpen").value||"09:00",
+      close:$("pfClose").value||"18:00",
+      lunchStart:$("pfLunchStart").value||"",
+      lunchEnd:$("pfLunchEnd").value||"",
+      step:Number($("pfStep").value)||60
+    };
+  }
+  function initProfileInputs(){
+    var p=state.profile;
+    $("pfSalon").value=p.salon||"";
+    $("pfPhone").value=fmtPhone(p.phone||"");
+    $("pfOpen").value=p.open||"09:00";
+    $("pfClose").value=p.close||"18:00";
+    $("pfLunchStart").value=p.lunchStart||"";
+    $("pfLunchEnd").value=p.lunchEnd||"";
+    $("pfStep").value=String(p.step||60);
+    if(!$("pfStep").value) $("pfStep").value="60";
+    document.querySelectorAll("#pfDays .day-toggle").forEach(function(b){
+      var on=(p.days||[]).indexOf(Number(b.getAttribute("data-day")))>=0;
+      b.classList.toggle("on",on);
+      b.setAttribute("aria-pressed",on?"true":"false");
+    });
+  }
+  function syncProfile(){
+    state.profile=profileFromInputs();
+    save();
+    renderLink();
+  }
+  function renderLink(){
+    var p=state.profile;
+    var payload=buildPayload(p,state.services,state.professionals,state.theme);
+    currentLink=window.location.href.split("#")[0]+"#agendar="+b64urlEncode(JSON.stringify(payload));
+    $("linkBox").value=currentLink;
+    $("sendLinkBtn").href="https://api.whatsapp.com/send?text="+encodeURIComponent(
+      "Olá! 💅 Agora você pode agendar seu horário comigo por aqui, é rapidinho: "+currentLink);
+    $("fileWarning").classList.toggle("show",window.location.protocol==="file:");
+    var actives=activeProfessionals();
+    $("pfProfsInfo").textContent=actives.length
+      ? "A cliente escolhe a profissional: "+
+        actives.map(function(pr){ return pr.name+" ("+pr.specialty+")"; }).join(", ")+
+        " — ou “qualquer uma”. Cada uma aparece nos dias e horários dela."
+      : "Nenhuma profissional ativa. Ative ou cadastre uma na aba Equipe para a cliente poder escolher.";
+    $("pfServicesInfo").textContent=state.services.length
+      ? "A cliente vai ver estes serviços, com os preços da aba Serviços: "+
+        state.services.map(function(s){ return s.name; }).join(", ")+"."
+      : "Você ainda não tem serviços cadastrados. Cadastre na aba Serviços para a cliente poder escolher.";
+    currentMissing=[];
+    if(!p.salon) currentMissing.push("o nome do salão");
+    if(digits(p.phone).length<10) currentMissing.push("seu WhatsApp com DDD");
+    if(activeProfessionals().length===0) currentMissing.push("pelo menos uma profissional ativa na aba Equipe");
+    activeProfessionals().forEach(function(pr){
+      if(!pr.days||pr.days.length===0) currentMissing.push("os dias de atendimento de "+pr.name+" (aba Equipe)");
+      else if(toMins(pr.close)<=toMins(pr.open)) currentMissing.push("o horário de término de "+pr.name+" depois do de começo (aba Equipe)");
+    });
+    if(state.services.length===0) currentMissing.push("pelo menos um serviço na aba Serviços");
+    var status=$("linkStatus");
+    if(currentMissing.length===0){
+      status.textContent="✓ Link pronto! Copie ou envie para suas clientes.";
+      status.className="link-status ok";
+    }else{
+      status.textContent="Para o link funcionar, falta preencher: "+currentMissing.join(", ")+".";
+      status.className="link-status missing";
+    }
+  }
+  ["pfSalon","pfOpen","pfClose","pfLunchStart","pfLunchEnd","pfStep"].forEach(function(id){
+    $(id).addEventListener("input",syncProfile);
+    $(id).addEventListener("change",syncProfile);
+  });
+  $("pfPhone").addEventListener("input",function(){
+    var d=digits(this.value).slice(0,11);
+    this.value=d.length>2?fmtPhone(d):d;
+    syncProfile();
+  });
+  $("pfDays").addEventListener("click",function(e){
+    var btn=e.target.closest(".day-toggle");
+    if(!btn) return;
+    var on=!btn.classList.contains("on");
+    btn.classList.toggle("on",on);
+    btn.setAttribute("aria-pressed",on?"true":"false");
+    syncProfile();
+  });
+  $("pfGoServices").addEventListener("click",function(){ show("servicos"); });
+  $("pfGoTeam").addEventListener("click",function(){ show("equipe"); });
+  function linkReadyOrWarn(){
+    if(currentMissing.length===0) return true;
+    toast("Falta preencher: "+currentMissing[0]+".");
+    show("link");
+    return false;
+  }
+  $("copyLinkBtn").addEventListener("click",function(){
+    if(!linkReadyOrWarn()) return;
+    function fallback(){
+      var box=$("linkBox");
+      box.focus(); box.select();
+      try{
+        if(document.execCommand("copy")){ toast("Link copiado! É só colar e enviar."); return; }
+      }catch(e){}
+      toast("Toque e segure no link para copiar.");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(currentLink).then(function(){
+        toast("Link copiado! É só colar e enviar.");
+      },fallback);
+    }else fallback();
+  });
+  $("sendLinkBtn").addEventListener("click",function(e){
+    if(!linkReadyOrWarn()) e.preventDefault();
+  });
+  $("previewBtn").addEventListener("click",function(){
+    syncProfile();
+    var data=normalizePayload(buildPayload(state.profile,state.services,state.professionals,state.theme));
+    enterPublic({data:data},true);
+  });
+
+  /* ---------- tela pública da cliente ---------- */
+  var pubData=null;
+  var pubSel={prof:-1,service:0,date:"",time:""}; /* prof -1 = qualquer uma */
+  var WEEK_SHORT=["dom.","seg.","ter.","qua.","qui.","sex.","sáb."];
+  function pubChosenProfs(){
+    if(pubSel.prof>=0 && pubData.professionals[pubSel.prof]){
+      return [pubData.professionals[pubSel.prof]];
+    }
+    return pubData.professionals;
+  }
+  function pubAvailableDays(){
+    var profs=pubChosenProfs();
+    var out=[], t=todayKey();
+    for(var i=0;i<21 && out.length<14;i++){
+      var day=addDays(t,i);
+      var dow=fromKey(day).getDay();
+      if(profs.some(function(pr){ return pr.days.indexOf(dow)>=0; })) out.push(day);
+    }
+    return out;
+  }
+  function pubSlotsFor(pr,service,date){
+    if(pr.days.indexOf(fromKey(date).getDay())<0) return [];
+    var open=toMins(pr.open), close=toMins(pr.close);
+    var lunchStart=pr.lunchStart?toMins(pr.lunchStart):-1;
+    var lunchEnd=pr.lunchEnd?toMins(pr.lunchEnd):-1;
+    var now=new Date(), nowMins=now.getHours()*60+now.getMinutes();
+    var isToday=date===todayKey();
+    var out=[];
+    for(var start=open;start+service.duration<=close;start+=pubData.step){
+      if(lunchStart>=0 && lunchEnd>lunchStart &&
+         start<lunchEnd && lunchStart<start+service.duration) continue;
+      if(isToday && start<=nowMins+30) continue;
+      out.push(start);
+    }
+    return out;
+  }
+  function pubSlots(){
+    var service=pubData.services[pubSel.service];
+    if(!service||!pubSel.date) return [];
+    var mins={};
+    pubChosenProfs().forEach(function(pr){
+      pubSlotsFor(pr,service,pubSel.date).forEach(function(m){ mins[m]=true; });
+    });
+    return Object.keys(mins).map(Number).sort(function(a,b){ return a-b; })
+      .map(function(m){ return pad(Math.floor(m/60))+":"+pad(m%60); });
+  }
+  function renderPubProfs(){
+    var html=pubData.professionals.map(function(pr,i){
+      return '<button type="button" class="pick'+(i===pubSel.prof?" sel":"")+'" data-prof="'+i+'">'+
+        '<span class="pick-head">'+avatarHtml(pr.name,pr.color,"")+
+        '<span><strong>'+esc(pr.name)+'</strong><span>'+esc(pr.specialty||"Profissional")+
+        ' · '+esc(scheduleText(pr))+'</span></span></span></button>';
+    }).join("");
+    if(pubData.professionals.length>1){
+      html+='<button type="button" class="pick'+(pubSel.prof===-1?" sel":"")+'" data-prof="-1">'+
+        '<span class="pick-head"><span class="avatar" style="background:var(--gold)" aria-hidden="true">✓</span>'+
+        '<span><strong>Qualquer uma</strong><span>quem estiver livre no horário que eu escolher</span></span></span></button>';
+    }
+    $("pubProfs").innerHTML=html;
+  }
+  function renderPubServices(){
+    $("pubServices").innerHTML=pubData.services.length===0
+      ? '<p class="pub-note">Nenhum serviço cadastrado neste link ainda.</p>'
+      : pubData.services.map(function(s,i){
+          return '<button type="button" class="pick'+(i===pubSel.service?" sel":"")+'" data-service="'+i+'">'+
+            '<strong>'+esc(s.name)+'</strong><span>'+money(s.price)+' · uns '+s.duration+' minutos</span></button>';
+        }).join("");
+  }
+  function renderPubDays(){
+    var days=pubAvailableDays();
+    $("pubDays").innerHTML=days.length===0
+      ? '<p class="pub-note">Sem dias de atendimento cadastrados neste link.</p>'
+      : days.map(function(day){
+          var label=day===todayKey()?"hoje":day===addDays(todayKey(),1)?"amanhã":WEEK_SHORT[fromKey(day).getDay()];
+          return '<button type="button" class="day-pick-btn'+(day===pubSel.date?" sel":"")+'" data-date="'+day+'">'+
+            '<small>'+label+'</small><strong>'+fmtShort(day)+'</strong></button>';
+        }).join("");
+  }
+  function renderPubSlots(){
+    var slots=pubSlots();
+    $("pubSlots").innerHTML=slots.length===0
+      ? '<p class="pub-note">Não há mais horários neste dia. Escolha outro dia aqui em cima. 💖</p>'
+      : slots.map(function(t){
+          return '<button type="button" class="slot'+(t===pubSel.time?" sel":"")+'" data-time="'+t+'">'+t+'</button>';
+        }).join("");
+  }
+  function pubMessage(){
+    var service=pubData.services[pubSel.service];
+    var name=$("pubName").value.trim();
+    var lines=["Olá! Meu nome é "+(name||"…")+". Quero agendar um horário 💅"];
+    if(pubSel.prof>=0 && pubData.professionals[pubSel.prof]){
+      var pr=pubData.professionals[pubSel.prof];
+      lines.push("Profissional: "+pr.name+(pr.specialty?" ("+pr.specialty+")":""));
+    }else{
+      lines.push("Profissional: qualquer uma que estiver livre");
+    }
+    if(service) lines.push("Serviço: "+service.name+" ("+money(service.price)+")");
+    if(pubSel.date) lines.push("Dia: "+fmtDate(pubSel.date)+(pubSel.time?" às "+pubSel.time:""));
+    var phone=digits($("pubPhone").value);
+    if(phone) lines.push("Meu WhatsApp: "+fmtPhone(phone));
+    var notes=$("pubNotes").value.trim();
+    if(notes) lines.push("Observação: "+notes);
+    lines.push("Pode confirmar para mim? Obrigada!");
+    return lines.join("\n");
+  }
+  function updatePubSummary(){
+    var service=pubData.services[pubSel.service];
+    var html;
+    if(service && pubSel.date && pubSel.time){
+      var dayLabel=fmtDate(pubSel.date);
+      dayLabel=dayLabel.charAt(0).toUpperCase()+dayLabel.slice(1);
+      var profLabel=(pubSel.prof>=0 && pubData.professionals[pubSel.prof])
+        ? "com <strong>"+esc(pubData.professionals[pubSel.prof].name)+"</strong>"
+        : "com <strong>qualquer profissional livre</strong>";
+      html="Seu pedido: <strong>"+esc(service.name)+"</strong> "+profLabel+" · "+esc(dayLabel)+
+        " às <strong>"+esc(pubSel.time)+"</strong> · "+money(service.price)+
+        ". Agora é só colocar seu nome e confirmar.";
+    }else if(service && pubSel.date){
+      html="Você escolheu <strong>"+esc(service.name)+"</strong> ("+money(service.price)+
+        "). Agora escolha o horário aqui em cima.";
+    }else{
+      html="Escolha a profissional, o serviço, o dia e o horário para fechar seu pedido.";
+    }
+    $("pubSummary").innerHTML=html;
+    var num=whatsNumber(pubData.phone);
+    $("pubConfirm").href=num
+      ? "https://wa.me/"+num+"?text="+encodeURIComponent(pubMessage())
+      : "#";
+  }
+  function renderPublic(){
+    $("pubSalon").textContent=pubData.salon;
+    document.title="Agendar — "+pubData.salon;
+    $("pubConfirm").innerHTML=WA_ICON+"Confirmar pelo WhatsApp";
+    renderPubProfs();
+    renderPubServices();
+    renderPubDays();
+    renderPubSlots();
+    updatePubSummary();
+  }
+  function enterPublic(payload,isPreview){
+    publicMode=true;
+    if(payload && payload.data) applyTheme(payload.data.theme);
+    previewMode=!!isPreview;
+    document.body.classList.add("public-mode");
+    $("previewBanner").classList.toggle("show",previewMode);
+    $("pubSuccess").classList.remove("show");
+    $("pubAlert").classList.remove("show");
+    if(!payload || payload.error || !payload.data){
+      pubData=null;
+      $("pubError").style.display="";
+      $("pubBooking").style.display="none";
+      $("pubSalon").textContent="Agende seu horário";
+      document.title="Agenda da Manicure";
+    }else{
+      pubData=payload.data;
+      $("pubError").style.display="none";
+      $("pubBooking").style.display="";
+      $("pubName").value=""; $("pubPhone").value=""; $("pubNotes").value="";
+      pubSel={prof:(pubData.professionals.length===1?0:-1),service:0,date:"",time:""};
+      var days=pubAvailableDays();
+      pubSel.date=days.length?days[0]:"";
+      renderPublic();
+    }
+    window.scrollTo({top:0});
+  }
+  function exitPublic(){
+    publicMode=false;
+    applyTheme(state.theme);
+    previewMode=false;
+    document.body.classList.remove("public-mode");
+    document.title="Agenda da Manicure";
+    renderAll();
+    window.scrollTo({top:0});
+  }
+  $("previewBack").addEventListener("click",exitPublic);
+  $("pubErrorBack").addEventListener("click",function(){
+    exitPublic();
+    if(window.location.hash) window.location.hash="";
+  });
+  window.addEventListener("hashchange",function(){
+    var payload=parseHashPayload();
+    if(payload) enterPublic(payload,false);
+    else if(publicMode && !previewMode) exitPublic();
+  });
+  $("pubProfs").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-prof]");
+    if(!btn) return;
+    pubSel.prof=Number(btn.getAttribute("data-prof"));
+    pubSel.time="";
+    var days=pubAvailableDays();
+    if(days.indexOf(pubSel.date)<0) pubSel.date=days.length?days[0]:"";
+    renderPubProfs(); renderPubDays(); renderPubSlots(); updatePubSummary();
+  });
+  $("pubServices").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-service]");
+    if(!btn) return;
+    pubSel.service=Number(btn.getAttribute("data-service"));
+    pubSel.time="";
+    renderPubServices(); renderPubSlots(); updatePubSummary();
+  });
+  $("pubDays").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-date]");
+    if(!btn) return;
+    pubSel.date=btn.getAttribute("data-date");
+    pubSel.time="";
+    renderPubDays(); renderPubSlots(); updatePubSummary();
+  });
+  $("pubSlots").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-time]");
+    if(!btn) return;
+    pubSel.time=btn.getAttribute("data-time");
+    renderPubSlots(); updatePubSummary();
+  });
+  $("pubPhone").addEventListener("input",function(){
+    var d=digits(this.value).slice(0,11);
+    this.value=d.length>2?fmtPhone(d):d;
+    updatePubSummary();
+  });
+  ["pubName","pubNotes"].forEach(function(id){
+    $(id).addEventListener("input",updatePubSummary);
+  });
+  $("pubConfirm").addEventListener("click",function(e){
+    var problem="", focusId="";
+    if(!pubData || pubData.services.length===0) problem="Este link ainda não tem serviços cadastrados.";
+    else if(!pubSel.date) problem="Escolha o dia do seu horário aqui em cima.";
+    else if(!pubSel.time) problem="Escolha o horário que você quer.";
+    else if(!$("pubName").value.trim()){ problem="Coloque seu nome para ela saber quem está agendando."; focusId="pubName"; }
+    else if(digits($("pubPhone").value).length<10){ problem="Confira seu WhatsApp: precisa do DDD + número."; focusId="pubPhone"; }
+    else if(!whatsNumber(pubData.phone)) problem="Este link está sem o WhatsApp de quem atende. Peça o link de novo.";
+    if(problem){
+      e.preventDefault();
+      var box=$("pubAlert");
+      box.textContent=problem;
+      box.classList.add("show");
+      box.scrollIntoView({behavior:"smooth",block:"center"});
+      if(focusId) setTimeout(function(){ $(focusId).focus(); },350);
+      return;
+    }
+    $("pubAlert").classList.remove("show");
+    $("pubSuccess").classList.add("show");
+  });
+
+  /* ---------- início ---------- */
+  function renderAll(){
+    renderTotals();
+    renderDay();
+    renderWeek();
+    renderProfessionals();
+    renderServices();
+    renderClients();
+    renderGains();
+    renderFinance();
+    renderThemePick();
+    renderProfGains();
+    renderProfessionalOptions();
+    renderServiceOptions();
+    renderLink();
+  }
+  applyTheme(state.theme);
+  initProfileInputs();
+  resetProfForm();
+  resetBooking();
+  renderAll();
+  if(initialPayload) enterPublic(initialPayload,false);
+})();
+</script>
+</body>
+</html>
